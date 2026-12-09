@@ -1,0 +1,1384 @@
+{
+  "kpis": {
+    "rows": 9698,
+    "totalValueBillion": 541.59493724139,
+    "pctBelowABC": 73.86058981233245,
+    "pctExactABC": 18.209940193854404,
+    "pctAboveABC": 7.929469993813157,
+    "extremeCount": 235
+  },
+  "bands": {
+    "aboveABC": 769,
+    "exactABC": 1766,
+    "zeroToMinus3": 6173,
+    "minus3ToMinus10": 756,
+    "moreThan10Below": 234
+  },
+  "typeStats": [
+    {
+      "type": "Construction of Flood Mitigation Structure",
+      "n": 6253,
+      "medianCost": 48999163.46,
+      "medianDays": 235.0,
+      "meanVarPct": -1.5002506739199553,
+      "stdVarPct": 6.518754624398159,
+      "medianCostPerDay": 217231.45320197043,
+      "pooled": false
+    },
+    {
+      "type": "Construction of Slope Protection Structure",
+      "n": 737,
+      "medianCost": 49500000.0,
+      "medianDays": 211.0,
+      "meanVarPct": -1.331176175085747,
+      "stdVarPct": 3.675424366809563,
+      "medianCostPerDay": 269049.77304832713,
+      "pooled": false
+    },
+    {
+      "type": "Construction of Revetment",
+      "n": 731,
+      "medianCost": 62723813.21,
+      "medianDays": 266.0,
+      "meanVarPct": -0.6778918161916511,
+      "stdVarPct": 3.3449266065403833,
+      "medianCostPerDay": 234485.98130841122,
+      "pooled": false
+    },
+    {
+      "type": "Construction of Drainage Structure",
+      "n": 664,
+      "medianCost": 9782323.925,
+      "medianDays": 179.0,
+      "meanVarPct": -1.9824047445008477,
+      "stdVarPct": 6.916818115360444,
+      "medianCostPerDay": 60465.8152934103,
+      "pooled": false
+    },
+    {
+      "type": "Rehabilitation / Major Repair of Flood Control Structure",
+      "n": 628,
+      "medianCost": 48921432.175,
+      "medianDays": 220.0,
+      "meanVarPct": -1.8147000143970664,
+      "stdVarPct": 7.670302610691535,
+      "medianCostPerDay": 217198.97427232855,
+      "pooled": false
+    },
+    {
+      "type": "Construction of Dike",
+      "n": 224,
+      "medianCost": 48952464.519999996,
+      "medianDays": 200.0,
+      "meanVarPct": -0.8925564905735653,
+      "stdVarPct": 3.897336316287065,
+      "medianCostPerDay": 289106.9952647059,
+      "pooled": false
+    },
+    {
+      "type": "Rehabilitation / Major Repair of Drainage Structure",
+      "n": 214,
+      "medianCost": 11364729.375,
+      "medianDays": 179.0,
+      "meanVarPct": -2.313483048697033,
+      "stdVarPct": 5.700446888887231,
+      "medianCostPerDay": 74321.01718933423,
+      "pooled": false
+    },
+    {
+      "type": "Construction of Flood Mitigation Facility",
+      "n": 169,
+      "medianCost": 72216269.62,
+      "medianDays": 209.0,
+      "meanVarPct": -1.1328806979669972,
+      "stdVarPct": 1.4691531849545696,
+      "medianCostPerDay": 306247.4981875,
+      "pooled": false
+    },
+    {
+      "type": "Other (10 minor types)",
+      "n": 78,
+      "medianCost": 57882162.365,
+      "medianDays": 214.0,
+      "meanVarPct": -0.946034671728888,
+      "stdVarPct": 1.5354444502283695,
+      "medianCostPerDay": 270182.7653601273,
+      "pooled": true
+    },
+    {
+      "type": "Rehabilitation / Major Repair of Slope Protection Structure",
+      "n": 39,
+      "medianCost": 47524950.0,
+      "medianDays": 194.0,
+      "meanVarPct": -1.3251336778915352,
+      "stdVarPct": 1.9293370810431378,
+      "medianCostPerDay": 194116.3823137255,
+      "pooled": false
+    },
+    {
+      "type": "Construction of Groundsill",
+      "n": 12,
+      "medianCost": 69950311.07,
+      "medianDays": 186.0,
+      "meanVarPct": -0.43233375748033515,
+      "stdVarPct": 0.9704818178565209,
+      "medianCostPerDay": 346588.45457359543,
+      "pooled": false
+    },
+    {
+      "type": "Rehabilitation / Major Repair of Flood Mitigation Facility",
+      "n": 12,
+      "medianCost": 84430487.09,
+      "medianDays": 184.0,
+      "meanVarPct": -0.9118863795001483,
+      "stdVarPct": 1.0218731686459364,
+      "medianCostPerDay": 389928.33244475565,
+      "pooled": false
+    },
+    {
+      "type": "Construction of Retarding Basin",
+      "n": 5,
+      "medianCost": 96349103.73,
+      "medianDays": 305.0,
+      "meanVarPct": -0.5631783962515801,
+      "stdVarPct": 0.9312265212289063,
+      "medianCostPerDay": 274144.2434090909,
+      "pooled": false
+    },
+    {
+      "type": "Construction of Spur Dike",
+      "n": 3,
+      "medianCost": 77199786.05,
+      "medianDays": 329.0,
+      "meanVarPct": -0.1663561324790385,
+      "stdVarPct": 0.28836312051989116,
+      "medianCostPerDay": 271830.2325704225,
+      "pooled": false
+    },
+    {
+      "type": "Construction of Cutoff Channel",
+      "n": 2,
+      "medianCost": 21952463.39,
+      "medianDays": 202.5,
+      "meanVarPct": -0.90145982653061,
+      "stdVarPct": 0.1285876134815407,
+      "medianCostPerDay": 110388.29223502362,
+      "pooled": false
+    },
+    {
+      "type": "Construction of Waterway",
+      "n": 2,
+      "medianCost": 108384437.75,
+      "medianDays": 289.5,
+      "meanVarPct": -0.14761617276721853,
+      "stdVarPct": 0.20876006079986925,
+      "medianCostPerDay": 377665.47231662076,
+      "pooled": false
+    },
+    {
+      "type": "Embankment",
+      "n": 1,
+      "medianCost": 14767348.1,
+      "medianDays": 54.0,
+      "meanVarPct": -0.5565784511784536,
+      "stdVarPct": NaN,
+      "medianCostPerDay": 273469.40925925924,
+      "pooled": false
+    },
+    {
+      "type": "Repair/Maintenance of Flood Control Structures",
+      "n": 1,
+      "medianCost": 9898994.31,
+      "medianDays": 261.0,
+      "meanVarPct": -0.01015848484847958,
+      "stdVarPct": NaN,
+      "medianCostPerDay": 37927.18126436782,
+      "pooled": false
+    },
+    {
+      "type": "Upgrading of Drainage Structure",
+      "n": 1,
+      "medianCost": 99000000.0,
+      "medianDays": 232.0,
+      "meanVarPct": 0.0,
+      "stdVarPct": NaN,
+      "medianCostPerDay": 426724.1379310345,
+      "pooled": false
+    }
+  ],
+  "yearStats": [
+    {
+      "year": 2018,
+      "n": 7,
+      "meanVarPct": -3.275939377042793,
+      "medianDays": 1774.0
+    },
+    {
+      "year": 2019,
+      "n": 3,
+      "meanVarPct": -4.493022705670223,
+      "medianDays": 1131.0
+    },
+    {
+      "year": 2020,
+      "n": 34,
+      "meanVarPct": -2.097596652816551,
+      "medianDays": 702.0
+    },
+    {
+      "year": 2021,
+      "n": 576,
+      "meanVarPct": -3.150565366443289,
+      "medianDays": 286.5
+    },
+    {
+      "year": 2022,
+      "n": 3280,
+      "meanVarPct": -1.9094480716583675,
+      "medianDays": 252.0
+    },
+    {
+      "year": 2023,
+      "n": 3419,
+      "meanVarPct": -1.263542675300114,
+      "medianDays": 222.0
+    },
+    {
+      "year": 2024,
+      "n": 2344,
+      "meanVarPct": -0.7371150147524097,
+      "medianDays": 187.0
+    },
+    {
+      "year": 2025,
+      "n": 35,
+      "meanVarPct": -1.1600826643721094,
+      "medianDays": 66.0
+    }
+  ],
+  "regionStats": [
+    {
+      "region": "Region III",
+      "n": 1617,
+      "shareOfProjects": 16.673540936275522,
+      "totalValueBillion": 98.005511253,
+      "meanVarPct": -0.6759188099607671,
+      "medianVarPct": -0.002463252377842987,
+      "exactPct": 8.410636982065553,
+      "overPct": 16.883116883116884,
+      "extremeCount": 9,
+      "extremeRatePct": 0.5565862708719851
+    },
+    {
+      "region": "National Capital Region",
+      "n": 1057,
+      "shareOfProjects": 10.89915446483811,
+      "totalValueBillion": 52.56713435011999,
+      "meanVarPct": -1.7637549003414565,
+      "medianVarPct": -1.5292243272548542,
+      "exactPct": 3.878902554399243,
+      "overPct": 10.122989593188269,
+      "extremeCount": 4,
+      "extremeRatePct": 0.3784295175023652
+    },
+    {
+      "region": "Region I",
+      "n": 843,
+      "shareOfProjects": 8.692513920395958,
+      "totalValueBillion": 39.21042831586,
+      "meanVarPct": -1.0035014113498728,
+      "medianVarPct": -0.008503906025528665,
+      "exactPct": 12.811387900355871,
+      "overPct": 0.8303677342823249,
+      "extremeCount": 7,
+      "extremeRatePct": 0.8303677342823249
+    },
+    {
+      "region": "Region IV-A",
+      "n": 813,
+      "shareOfProjects": 8.383171787997526,
+      "totalValueBillion": 39.80603482414,
+      "meanVarPct": -1.6755033511092925,
+      "medianVarPct": -0.0010505050505050504,
+      "exactPct": 30.627306273062732,
+      "overPct": 4.305043050430505,
+      "extremeCount": 26,
+      "extremeRatePct": 3.198031980319803
+    },
+    {
+      "region": "Region V",
+      "n": 782,
+      "shareOfProjects": 8.063518251185812,
+      "totalValueBillion": 47.17079564703,
+      "meanVarPct": -4.452332428803733,
+      "medianVarPct": -0.00034379664427502856,
+      "exactPct": 25.31969309462916,
+      "overPct": 9.207161125319693,
+      "extremeCount": 60,
+      "extremeRatePct": 7.672634271099745
+    },
+    {
+      "region": "Region II",
+      "n": 626,
+      "shareOfProjects": 6.454939162713962,
+      "totalValueBillion": 36.30306662883999,
+      "meanVarPct": -0.7033952900074172,
+      "medianVarPct": -0.014571109522958727,
+      "exactPct": 29.552715654952078,
+      "overPct": 0.9584664536741214,
+      "extremeCount": 13,
+      "extremeRatePct": 2.07667731629393
+    },
+    {
+      "region": "Region VII",
+      "n": 614,
+      "shareOfProjects": 6.331202309754588,
+      "totalValueBillion": 36.21869233449,
+      "meanVarPct": -0.34528330148288855,
+      "medianVarPct": -7.238546643342398e-05,
+      "exactPct": 37.94788273615635,
+      "overPct": 0.4885993485342019,
+      "extremeCount": 4,
+      "extremeRatePct": 0.6514657980456027
+    },
+    {
+      "region": "Region VIII",
+      "n": 511,
+      "shareOfProjects": 5.269127655186637,
+      "totalValueBillion": 23.070071537309996,
+      "meanVarPct": -1.0173050213027728,
+      "medianVarPct": -0.16475445668150004,
+      "exactPct": 4.892367906066536,
+      "overPct": 12.32876712328767,
+      "extremeCount": 4,
+      "extremeRatePct": 0.7827788649706457
+    },
+    {
+      "region": "Region VI",
+      "n": 502,
+      "shareOfProjects": 5.176325015467106,
+      "totalValueBillion": 24.79174783018,
+      "meanVarPct": -1.0613108577072043,
+      "medianVarPct": -0.0016183265306144244,
+      "exactPct": 25.298804780876495,
+      "overPct": 3.9840637450199203,
+      "extremeCount": 13,
+      "extremeRatePct": 2.589641434262948
+    },
+    {
+      "region": "Region IV-B",
+      "n": 491,
+      "shareOfProjects": 5.062899566921015,
+      "totalValueBillion": 34.626692666619995,
+      "meanVarPct": -2.4974362612471057,
+      "medianVarPct": -0.003861005181352091,
+      "exactPct": 0.8146639511201629,
+      "overPct": 13.441955193482688,
+      "extremeCount": 33,
+      "extremeRatePct": 6.720977596741344
+    },
+    {
+      "region": "Region X",
+      "n": 426,
+      "shareOfProjects": 4.392658280057744,
+      "totalValueBillion": 27.033770752040002,
+      "meanVarPct": -2.1621862426626834,
+      "medianVarPct": -0.002528361856912306,
+      "exactPct": 42.01877934272301,
+      "overPct": 2.3474178403755865,
+      "extremeCount": 15,
+      "extremeRatePct": 3.5211267605633805
+    },
+    {
+      "region": "Cordillera Administrative Region",
+      "n": 347,
+      "shareOfProjects": 3.5780573314085378,
+      "totalValueBillion": 17.12595707721,
+      "meanVarPct": -1.220143596999879,
+      "medianVarPct": -0.004935151093806883,
+      "exactPct": 16.714697406340058,
+      "overPct": 24.78386167146974,
+      "extremeCount": 9,
+      "extremeRatePct": 2.5936599423631126
+    },
+    {
+      "region": "Region XI",
+      "n": 344,
+      "shareOfProjects": 3.547123118168695,
+      "totalValueBillion": 20.57949862299,
+      "meanVarPct": -0.43937905914226916,
+      "medianVarPct": -2.391270215856996e-06,
+      "exactPct": 47.96511627906977,
+      "overPct": 0.29069767441860467,
+      "extremeCount": 3,
+      "extremeRatePct": 0.872093023255814
+    },
+    {
+      "region": "Region XIII",
+      "n": 302,
+      "shareOfProjects": 3.1140441328108888,
+      "totalValueBillion": 24.034993856340005,
+      "meanVarPct": -0.4735757411047286,
+      "medianVarPct": -0.0002502456429589485,
+      "exactPct": 5.298013245033113,
+      "overPct": 0.33112582781456956,
+      "extremeCount": 4,
+      "extremeRatePct": 1.3245033112582782
+    },
+    {
+      "region": "Region XII",
+      "n": 291,
+      "shareOfProjects": 3.000618684264797,
+      "totalValueBillion": 15.25957425367,
+      "meanVarPct": -2.152429174423605,
+      "medianVarPct": -0.06811404761905167,
+      "exactPct": 9.278350515463918,
+      "overPct": 4.123711340206185,
+      "extremeCount": 14,
+      "extremeRatePct": 4.810996563573884
+    },
+    {
+      "region": "Region IX",
+      "n": 132,
+      "shareOfProjects": 1.3611053825531036,
+      "totalValueBillion": 5.79096729155,
+      "meanVarPct": -3.2620589772993793,
+      "medianVarPct": -0.13646272108843233,
+      "exactPct": 11.363636363636363,
+      "overPct": 5.303030303030303,
+      "extremeCount": 17,
+      "extremeRatePct": 12.878787878787879
+    }
+  ],
+  "islandStats": [
+    {
+      "island": "Luzon",
+      "n": 6575,
+      "shareOfProjects": 67.79748401732316,
+      "totalValueBillion": 364.81243585008
+    },
+    {
+      "island": "Visayas",
+      "n": 1628,
+      "shareOfProjects": 16.786966384821614,
+      "totalValueBillion": 84.08369661472
+    },
+    {
+      "island": "Mindanao",
+      "n": 1495,
+      "shareOfProjects": 15.415549597855227,
+      "totalValueBillion": 92.69880477659
+    }
+  ],
+  "topContractorsByCount": [
+    {
+      "contractor": "LEGACY CONSTRUCTION CORPORATION (FORMERLY: LEGACY CONSTRUCTION)",
+      "n": 113
+    },
+    {
+      "contractor": "QM BUILDERS",
+      "n": 88
+    },
+    {
+      "contractor": "ALPHA & OMEGA GEN. CONTRACTOR & DEVELOPMENT CORP.",
+      "n": 84
+    },
+    {
+      "contractor": "ST. TIMOTHY CONSTRUCTION CORPORATION",
+      "n": 83
+    },
+    {
+      "contractor": "SUNWEST, INC. (FORMERLY: SUNWEST CONSTRUCTION & DEVELOPMENT CORPORATION)",
+      "n": 67
+    },
+    {
+      "contractor": "ROYAL CROWN MONARCH CONSTRUCTION & SUPPLIES CORP.",
+      "n": 56
+    },
+    {
+      "contractor": "WAWAO BUILDERS",
+      "n": 53
+    },
+    {
+      "contractor": "L.R. TIQUI BUILDERS, INC.",
+      "n": 52
+    },
+    {
+      "contractor": "TRIPLE 8 CONSTRUCTION & SUPPLY, INC. (FORMERLY TRIPLE 8 CONST. & SUPPLY)",
+      "n": 52
+    },
+    {
+      "contractor": "CENTERWAYS CONSTRUCTION AND DEVELOPMENT INC.",
+      "n": 52
+    }
+  ],
+  "concentration": {
+    "top10SharePct": 10.313519385387865,
+    "top15SharePct": 13.627040921683445,
+    "top1PctSharePct": 19.308146359463116,
+    "contractorsForHalfValue": 138,
+    "nContractors": 2409,
+    "curve": [
+      {
+        "pctContractors": 0.04151100041511,
+        "pctValue": 1.522806774830337
+      },
+      {
+        "pctContractors": 1.03777501037775,
+        "pctValue": 19.308146359463112
+      },
+      {
+        "pctContractors": 2.03403902034039,
+        "pctValue": 29.316385164149537
+      },
+      {
+        "pctContractors": 3.0303030303030303,
+        "pctValue": 36.641977605054635
+      },
+      {
+        "pctContractors": 4.02656704026567,
+        "pctValue": 42.452206361191394
+      },
+      {
+        "pctContractors": 5.0228310502283104,
+        "pctValue": 47.17157209029861
+      },
+      {
+        "pctContractors": 6.019095060190951,
+        "pctValue": 51.155041797980594
+      },
+      {
+        "pctContractors": 7.01535907015359,
+        "pctValue": 54.61134941422531
+      },
+      {
+        "pctContractors": 8.011623080116232,
+        "pctValue": 57.59491624339562
+      },
+      {
+        "pctContractors": 9.00788709007887,
+        "pctValue": 60.14638954074868
+      },
+      {
+        "pctContractors": 10.004151100041511,
+        "pctValue": 62.41957192257046
+      },
+      {
+        "pctContractors": 11.000415110004152,
+        "pctValue": 64.49191259014721
+      },
+      {
+        "pctContractors": 11.99667911996679,
+        "pctValue": 66.37161836630787
+      },
+      {
+        "pctContractors": 12.992943129929433,
+        "pctValue": 68.06844284153445
+      },
+      {
+        "pctContractors": 13.989207139892072,
+        "pctValue": 69.63148725024111
+      },
+      {
+        "pctContractors": 14.985471149854712,
+        "pctValue": 71.07319274734031
+      },
+      {
+        "pctContractors": 15.981735159817351,
+        "pctValue": 72.3906439768114
+      },
+      {
+        "pctContractors": 16.97799916977999,
+        "pctValue": 73.62138230572216
+      },
+      {
+        "pctContractors": 17.974263179742632,
+        "pctValue": 74.76873068330502
+      },
+      {
+        "pctContractors": 18.970527189705273,
+        "pctValue": 75.84608279189008
+      },
+      {
+        "pctContractors": 19.966791199667913,
+        "pctValue": 76.8727493512161
+      },
+      {
+        "pctContractors": 20.96305520963055,
+        "pctValue": 77.83191069712888
+      },
+      {
+        "pctContractors": 21.959319219593194,
+        "pctValue": 78.75119847055775
+      },
+      {
+        "pctContractors": 22.95558322955583,
+        "pctValue": 79.62068334392927
+      },
+      {
+        "pctContractors": 23.95184723951847,
+        "pctValue": 80.47326516894032
+      },
+      {
+        "pctContractors": 24.948111249481112,
+        "pctValue": 81.29794024911729
+      },
+      {
+        "pctContractors": 25.944375259443753,
+        "pctValue": 82.09380246854366
+      },
+      {
+        "pctContractors": 26.94063926940639,
+        "pctValue": 82.85054838821303
+      },
+      {
+        "pctContractors": 27.936903279369034,
+        "pctValue": 83.56381234120826
+      },
+      {
+        "pctContractors": 28.933167289331674,
+        "pctValue": 84.23224089443278
+      },
+      {
+        "pctContractors": 29.92943129929431,
+        "pctValue": 84.87678045064989
+      },
+      {
+        "pctContractors": 30.92569530925695,
+        "pctValue": 85.50747304047508
+      },
+      {
+        "pctContractors": 31.921959319219596,
+        "pctValue": 86.10644750432871
+      },
+      {
+        "pctContractors": 32.91822332918223,
+        "pctValue": 86.67183175063771
+      },
+      {
+        "pctContractors": 33.91448733914487,
+        "pctValue": 87.2086613619463
+      },
+      {
+        "pctContractors": 34.910751349107514,
+        "pctValue": 87.70970361993376
+      },
+      {
+        "pctContractors": 35.90701535907016,
+        "pctValue": 88.17228309342013
+      },
+      {
+        "pctContractors": 36.903279369032795,
+        "pctValue": 88.61146573670615
+      },
+      {
+        "pctContractors": 37.89954337899543,
+        "pctValue": 89.04283405446589
+      },
+      {
+        "pctContractors": 38.895807388958076,
+        "pctValue": 89.47045991297125
+      },
+      {
+        "pctContractors": 39.89207139892071,
+        "pctValue": 89.89808561607265
+      },
+      {
+        "pctContractors": 40.88833540888335,
+        "pctValue": 90.32569583304699
+      },
+      {
+        "pctContractors": 41.884599418845994,
+        "pctValue": 90.75289215097136
+      },
+      {
+        "pctContractors": 42.88086342880864,
+        "pctValue": 91.17535861061815
+      },
+      {
+        "pctContractors": 43.877127438771275,
+        "pctValue": 91.58869629735365
+      },
+      {
+        "pctContractors": 44.87339144873391,
+        "pctValue": 91.98650469886752
+      },
+      {
+        "pctContractors": 45.869655458696556,
+        "pctValue": 92.37144061707218
+      },
+      {
+        "pctContractors": 46.86591946865919,
+        "pctValue": 92.73132469467043
+      },
+      {
+        "pctContractors": 47.86218347862183,
+        "pctValue": 93.07302668731946
+      },
+      {
+        "pctContractors": 48.858447488584474,
+        "pctValue": 93.39755003660744
+      },
+      {
+        "pctContractors": 49.85471149854712,
+        "pctValue": 93.71085179184776
+      },
+      {
+        "pctContractors": 50.850975508509755,
+        "pctValue": 94.01127653219294
+      },
+      {
+        "pctContractors": 51.8472395184724,
+        "pctValue": 94.30019479061131
+      },
+      {
+        "pctContractors": 52.84350352843503,
+        "pctValue": 94.56896741790256
+      },
+      {
+        "pctContractors": 53.83976753839767,
+        "pctValue": 94.82650610521644
+      },
+      {
+        "pctContractors": 54.83603154836032,
+        "pctValue": 95.07278757500708
+      },
+      {
+        "pctContractors": 55.832295558322954,
+        "pctValue": 95.30154291615935
+      },
+      {
+        "pctContractors": 56.8285595682856,
+        "pctValue": 95.51929057431082
+      },
+      {
+        "pctContractors": 57.82482357824824,
+        "pctValue": 95.73642702059851
+      },
+      {
+        "pctContractors": 58.82108758821087,
+        "pctValue": 95.95356132160212
+      },
+      {
+        "pctContractors": 59.817351598173516,
+        "pctValue": 96.1705979975425
+      },
+      {
+        "pctContractors": 60.81361560813615,
+        "pctValue": 96.38671804267841
+      },
+      {
+        "pctContractors": 61.8098796180988,
+        "pctValue": 96.60072446171063
+      },
+      {
+        "pctContractors": 62.80614362806144,
+        "pctValue": 96.81151754654908
+      },
+      {
+        "pctContractors": 63.80240763802407,
+        "pctValue": 97.01052145304233
+      },
+      {
+        "pctContractors": 64.79867164798672,
+        "pctValue": 97.20003884792018
+      },
+      {
+        "pctContractors": 65.79493565794937,
+        "pctValue": 97.37626833960846
+      },
+      {
+        "pctContractors": 66.791199667912,
+        "pctValue": 97.5488100296951
+      },
+      {
+        "pctContractors": 67.78746367787464,
+        "pctValue": 97.71032030794022
+      },
+      {
+        "pctContractors": 68.78372768783728,
+        "pctValue": 97.86172910586524
+      },
+      {
+        "pctContractors": 69.77999169779991,
+        "pctValue": 97.99906047237106
+      },
+      {
+        "pctContractors": 70.77625570776256,
+        "pctValue": 98.1294635117084
+      },
+      {
+        "pctContractors": 71.77251971772519,
+        "pctValue": 98.2597337620275
+      },
+      {
+        "pctContractors": 72.76878372768783,
+        "pctValue": 98.38888129391225
+      },
+      {
+        "pctContractors": 73.76504773765048,
+        "pctValue": 98.51208003812663
+      },
+      {
+        "pctContractors": 74.7613117476131,
+        "pctValue": 98.62262230850483
+      },
+      {
+        "pctContractors": 75.75757575757575,
+        "pctValue": 98.73080962542556
+      },
+      {
+        "pctContractors": 76.7538397675384,
+        "pctValue": 98.83683372900282
+      },
+      {
+        "pctContractors": 77.75010377750104,
+        "pctValue": 98.93425885623489
+      },
+      {
+        "pctContractors": 78.74636778746368,
+        "pctValue": 99.02191862887202
+      },
+      {
+        "pctContractors": 79.74263179742633,
+        "pctValue": 99.1087731252316
+      },
+      {
+        "pctContractors": 80.73889580738896,
+        "pctValue": 99.19540651615286
+      },
+      {
+        "pctContractors": 81.7351598173516,
+        "pctValue": 99.28066260756351
+      },
+      {
+        "pctContractors": 82.73142382731425,
+        "pctValue": 99.35985724355749
+      },
+      {
+        "pctContractors": 83.72768783727687,
+        "pctValue": 99.42641358716293
+      },
+      {
+        "pctContractors": 84.72395184723952,
+        "pctValue": 99.4913065276306
+      },
+      {
+        "pctContractors": 85.72021585720215,
+        "pctValue": 99.55238497216979
+      },
+      {
+        "pctContractors": 86.7164798671648,
+        "pctValue": 99.6040424766297
+      },
+      {
+        "pctContractors": 87.71274387712744,
+        "pctValue": 99.64806415833604
+      },
+      {
+        "pctContractors": 88.70900788709008,
+        "pctValue": 99.69164990454745
+      },
+      {
+        "pctContractors": 89.70527189705273,
+        "pctValue": 99.73499281887666
+      },
+      {
+        "pctContractors": 90.70153590701537,
+        "pctValue": 99.77718007434171
+      },
+      {
+        "pctContractors": 91.697799916978,
+        "pctValue": 99.81424902205431
+      },
+      {
+        "pctContractors": 92.69406392694064,
+        "pctValue": 99.84524119572473
+      },
+      {
+        "pctContractors": 93.69032793690329,
+        "pctValue": 99.86940397504954
+      },
+      {
+        "pctContractors": 94.68659194686592,
+        "pctValue": 99.89133906667819
+      },
+      {
+        "pctContractors": 95.68285595682856,
+        "pctValue": 99.91325871857609
+      },
+      {
+        "pctContractors": 96.6791199667912,
+        "pctValue": 99.93507808551884
+      },
+      {
+        "pctContractors": 97.67538397675384,
+        "pctValue": 99.9567411837187
+      },
+      {
+        "pctContractors": 98.67164798671648,
+        "pctValue": 99.97811470213443
+      },
+      {
+        "pctContractors": 99.66791199667911,
+        "pctValue": 99.99638694631273
+      },
+      {
+        "pctContractors": 100.0,
+        "pctValue": 100.0
+      }
+    ]
+  },
+  "varianceHistogram": [
+    {
+      "lo": -100.0,
+      "hi": -95.0,
+      "count": 1
+    },
+    {
+      "lo": -95.0,
+      "hi": -90.0,
+      "count": 1
+    },
+    {
+      "lo": -90.0,
+      "hi": -85.0,
+      "count": 3
+    },
+    {
+      "lo": -85.0,
+      "hi": -80.0,
+      "count": 5
+    },
+    {
+      "lo": -80.0,
+      "hi": -75.0,
+      "count": 5
+    },
+    {
+      "lo": -75.0,
+      "hi": -70.0,
+      "count": 2
+    },
+    {
+      "lo": -70.0,
+      "hi": -65.0,
+      "count": 3
+    },
+    {
+      "lo": -65.0,
+      "hi": -60.0,
+      "count": 5
+    },
+    {
+      "lo": -60.0,
+      "hi": -55.0,
+      "count": 5
+    },
+    {
+      "lo": -55.0,
+      "hi": -50.0,
+      "count": 29
+    },
+    {
+      "lo": -50.0,
+      "hi": -45.0,
+      "count": 16
+    },
+    {
+      "lo": -45.0,
+      "hi": -40.0,
+      "count": 9
+    },
+    {
+      "lo": -40.0,
+      "hi": -35.0,
+      "count": 10
+    },
+    {
+      "lo": -35.0,
+      "hi": -30.0,
+      "count": 20
+    },
+    {
+      "lo": -30.0,
+      "hi": -25.0,
+      "count": 11
+    },
+    {
+      "lo": -25.0,
+      "hi": -20.0,
+      "count": 20
+    },
+    {
+      "lo": -20.0,
+      "hi": -15.0,
+      "count": 46
+    },
+    {
+      "lo": -15.0,
+      "hi": -10.0,
+      "count": 43
+    },
+    {
+      "lo": -10.0,
+      "hi": -9.75,
+      "count": 2
+    },
+    {
+      "lo": -9.75,
+      "hi": -9.5,
+      "count": 2
+    },
+    {
+      "lo": -9.5,
+      "hi": -9.25,
+      "count": 2
+    },
+    {
+      "lo": -9.25,
+      "hi": -9.0,
+      "count": 4
+    },
+    {
+      "lo": -9.0,
+      "hi": -8.75,
+      "count": 6
+    },
+    {
+      "lo": -8.75,
+      "hi": -8.5,
+      "count": 1
+    },
+    {
+      "lo": -8.5,
+      "hi": -8.25,
+      "count": 1
+    },
+    {
+      "lo": -8.25,
+      "hi": -8.0,
+      "count": 3
+    },
+    {
+      "lo": -8.0,
+      "hi": -7.75,
+      "count": 4
+    },
+    {
+      "lo": -7.75,
+      "hi": -7.5,
+      "count": 1
+    },
+    {
+      "lo": -7.5,
+      "hi": -7.25,
+      "count": 5
+    },
+    {
+      "lo": -7.25,
+      "hi": -7.0,
+      "count": 11
+    },
+    {
+      "lo": -7.0,
+      "hi": -6.75,
+      "count": 3
+    },
+    {
+      "lo": -6.75,
+      "hi": -6.5,
+      "count": 3
+    },
+    {
+      "lo": -6.5,
+      "hi": -6.25,
+      "count": 2
+    },
+    {
+      "lo": -6.25,
+      "hi": -6.0,
+      "count": 6
+    },
+    {
+      "lo": -6.0,
+      "hi": -5.75,
+      "count": 4
+    },
+    {
+      "lo": -5.75,
+      "hi": -5.5,
+      "count": 25
+    },
+    {
+      "lo": -5.5,
+      "hi": -5.25,
+      "count": 19
+    },
+    {
+      "lo": -5.25,
+      "hi": -5.0,
+      "count": 208
+    },
+    {
+      "lo": -5.0,
+      "hi": -4.75,
+      "count": 35
+    },
+    {
+      "lo": -4.75,
+      "hi": -4.5,
+      "count": 19
+    },
+    {
+      "lo": -4.5,
+      "hi": -4.25,
+      "count": 15
+    },
+    {
+      "lo": -4.25,
+      "hi": -4.0,
+      "count": 42
+    },
+    {
+      "lo": -4.0,
+      "hi": -3.75,
+      "count": 33
+    },
+    {
+      "lo": -3.75,
+      "hi": -3.5,
+      "count": 38
+    },
+    {
+      "lo": -3.5,
+      "hi": -3.25,
+      "count": 50
+    },
+    {
+      "lo": -3.25,
+      "hi": -3.0,
+      "count": 212
+    },
+    {
+      "lo": -3.0,
+      "hi": -2.75,
+      "count": 215
+    },
+    {
+      "lo": -2.75,
+      "hi": -2.5,
+      "count": 99
+    },
+    {
+      "lo": -2.5,
+      "hi": -2.25,
+      "count": 105
+    },
+    {
+      "lo": -2.25,
+      "hi": -2.0,
+      "count": 304
+    },
+    {
+      "lo": -2.0,
+      "hi": -1.75,
+      "count": 124
+    },
+    {
+      "lo": -1.75,
+      "hi": -1.5,
+      "count": 280
+    },
+    {
+      "lo": -1.5,
+      "hi": -1.25,
+      "count": 95
+    },
+    {
+      "lo": -1.25,
+      "hi": -1.0,
+      "count": 308
+    },
+    {
+      "lo": -1.0,
+      "hi": -0.75,
+      "count": 130
+    },
+    {
+      "lo": -0.75,
+      "hi": -0.5,
+      "count": 123
+    },
+    {
+      "lo": -0.5,
+      "hi": -0.25,
+      "count": 233
+    },
+    {
+      "lo": -0.25,
+      "hi": 0.0,
+      "count": 4157
+    },
+    {
+      "lo": 0.0,
+      "hi": 0.25,
+      "count": 2399
+    },
+    {
+      "lo": 0.25,
+      "hi": 0.5,
+      "count": 3
+    },
+    {
+      "lo": 0.5,
+      "hi": 0.75,
+      "count": 7
+    },
+    {
+      "lo": 0.75,
+      "hi": 1.0,
+      "count": 10
+    },
+    {
+      "lo": 1.0,
+      "hi": 1.25,
+      "count": 67
+    },
+    {
+      "lo": 1.25,
+      "hi": 1.5,
+      "count": 1
+    },
+    {
+      "lo": 1.5,
+      "hi": 1.75,
+      "count": 9
+    },
+    {
+      "lo": 1.75,
+      "hi": 2.0,
+      "count": 1
+    },
+    {
+      "lo": 2.0,
+      "hi": 2.25,
+      "count": 12
+    },
+    {
+      "lo": 2.25,
+      "hi": 2.5,
+      "count": 1
+    },
+    {
+      "lo": 2.5,
+      "hi": 2.75,
+      "count": 22
+    },
+    {
+      "lo": 2.75,
+      "hi": 3.0,
+      "count": 0
+    },
+    {
+      "lo": 3.0,
+      "hi": 3.25,
+      "count": 0
+    },
+    {
+      "lo": 3.25,
+      "hi": 3.5,
+      "count": 1
+    },
+    {
+      "lo": 3.5,
+      "hi": 3.75,
+      "count": 0
+    },
+    {
+      "lo": 3.75,
+      "hi": 4.0,
+      "count": 0
+    },
+    {
+      "lo": 4.0,
+      "hi": 4.25,
+      "count": 0
+    },
+    {
+      "lo": 4.25,
+      "hi": 4.5,
+      "count": 1
+    },
+    {
+      "lo": 4.5,
+      "hi": 4.75,
+      "count": 0
+    },
+    {
+      "lo": 4.75,
+      "hi": 5.0,
+      "count": 0
+    },
+    {
+      "lo": 5.0,
+      "hi": 5.25,
+      "count": 0
+    },
+    {
+      "lo": 5.25,
+      "hi": 5.5,
+      "count": 0
+    },
+    {
+      "lo": 5.5,
+      "hi": 5.75,
+      "count": 0
+    },
+    {
+      "lo": 5.75,
+      "hi": 6.0,
+      "count": 0
+    },
+    {
+      "lo": 6.0,
+      "hi": 6.25,
+      "count": 0
+    },
+    {
+      "lo": 6.25,
+      "hi": 6.5,
+      "count": 0
+    },
+    {
+      "lo": 6.5,
+      "hi": 6.75,
+      "count": 0
+    },
+    {
+      "lo": 6.75,
+      "hi": 7.0,
+      "count": 0
+    },
+    {
+      "lo": 7.0,
+      "hi": 7.25,
+      "count": 0
+    },
+    {
+      "lo": 7.25,
+      "hi": 7.5,
+      "count": 0
+    },
+    {
+      "lo": 7.5,
+      "hi": 7.75,
+      "count": 1
+    },
+    {
+      "lo": 7.75,
+      "hi": 8.0,
+      "count": 0
+    }
+  ]
+}
