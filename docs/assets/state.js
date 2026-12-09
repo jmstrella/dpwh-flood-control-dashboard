@@ -5,6 +5,7 @@ const DEFAULT_SENSITIVITY = 2.4;
 
 function defaultFilters() {
   return {
+    showMode: "all",
     island: "",
     region: "",
     province: "",
@@ -17,6 +18,7 @@ function defaultFilters() {
 
 const state = {
   loaded: false,
+  detailsLoaded: false,
   error: null,
   sensitivity: DEFAULT_SENSITIVITY,
   filters: defaultFilters(),
@@ -140,12 +142,19 @@ export function getSnapshot() {
   const filteredProjects = state.projects.filter((p) => matchesFilters(p, state.filters));
   const cutoff = getCutoff(state.sensitivity);
   const flaggedProjects = filteredProjects.filter((p) => p.scorePctInType >= cutoff);
+  let visibleProjects = filteredProjects;
+  if (state.filters.showMode === "flagged") {
+    visibleProjects = flaggedProjects;
+  } else if (state.filters.showMode === "unflagged") {
+    visibleProjects = filteredProjects.filter((p) => p.scorePctInType < cutoff);
+  }
   const selectedProject = state.selectedProjectId
     ? state.byId.get(state.selectedProjectId) || null
     : null;
 
   return {
     loaded: state.loaded,
+    detailsLoaded: state.detailsLoaded,
     error: state.error,
     sensitivity: state.sensitivity,
     cutoff,
@@ -155,6 +164,7 @@ export function getSnapshot() {
     totalCount: state.projects.length,
     allProjects: state.projects,
     filteredProjects,
+    visibleProjects,
     flaggedProjects,
     excluded: state.excluded,
     summary: state.summary,
@@ -250,5 +260,33 @@ export async function initStore() {
     state.error = err instanceof Error ? err.message : String(err);
   }
   notify();
+  if (state.loaded && !state.detailsLoaded) {
+    setTimeout(() => {
+      loadDetailsLazy();
+    }, 0);
+  }
   return getSnapshot();
+}
+
+export async function loadDetailsLazy() {
+  if (state.detailsLoaded) return;
+  try {
+    const res = await fetch("data/details.json");
+    if (!res.ok) return;
+    const payload = await res.json();
+    const { dicts, columns } = payload;
+    const offices = dicts?.DistrictEngineeringOffice || [];
+    const n = Math.min(state.projects.length, payload.n || 0);
+    for (let i = 0; i < n; i++) {
+      const p = state.projects[i];
+      p.projectName = columns.ProjectName[i];
+      p.office = offices[columns.DistrictEngineeringOffice[i]];
+      p.startDate = columns.StartDate[i];
+      p.completionDate = columns.ActualCompletionDate[i];
+    }
+    state.detailsLoaded = true;
+    notify();
+  } catch {
+    // Keep core map functional even if optional details fail to load.
+  }
 }

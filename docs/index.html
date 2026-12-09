@@ -8,9 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&family=Source+Serif+4:wght@600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
@@ -33,25 +31,34 @@
   </header>
 
   <main class="page-main">
-    <section id="dashboard" aria-labelledby="dashboard-title">
-      <div class="dashboard-intro">
-        <h1 id="dashboard-title">DPWH Flood Control Anomaly Dashboard (2018–2025)</h1>
-        <p id="dashboard-summary" class="summary-line" aria-live="polite">
-          Loading project scores…
-        </p>
-        <p class="caveat-line">
-          Flags are statistical, not findings of wrongdoing. There are no ground-truth labels. A flag can come from a data-entry error, a scope reduction, a very aggressive bid, or ordinary variation.
-        </p>
-        <p class="prototype-line">
-          Prototype scoring following paper Section 8; not reported in the paper; no ground-truth labels exist.
-        </p>
-      </div>
+    <section id="dashboard" class="dashboard-stage" aria-labelledby="dashboard-title">
+      <h1 id="dashboard-title" class="sr-only">DPWH Flood Control Anomaly Dashboard (2018–2025)</h1>
 
-      <div class="dashboard-workspace">
-        <aside class="controls-rail" aria-label="Sensitivity and project filters">
+      <div id="map-canvas" class="map-canvas" role="region" aria-label="Interactive map of DPWH flood control projects"></div>
+
+      <button id="mobile-filters-btn" class="floating-panel mobile-filters-btn" type="button" aria-expanded="false" aria-controls="controls-rail">
+        Filters
+      </button>
+
+      <aside id="controls-rail" class="floating-panel controls-rail" aria-label="Sensitivity and project filters">
+        <div class="floating-panel-bar">
+          <span id="showing-count" class="showing-count num" aria-live="polite">Loading projects…</span>
+          <button id="collapse-filters-btn" class="btn-secondary btn-compact" type="button" aria-expanded="true" aria-controls="filters-body">Hide</button>
+        </div>
+
+        <div id="filters-body" class="filters-body">
+          <div class="filter-group">
+            <span class="filter-label">Show</span>
+            <div class="segmented-group" role="group" aria-label="Show projects">
+              <button type="button" class="seg-btn is-active" data-show-mode="all" aria-pressed="true">All</button>
+              <button type="button" class="seg-btn" data-show-mode="flagged" aria-pressed="false">Flagged</button>
+              <button type="button" class="seg-btn" data-show-mode="unflagged" aria-pressed="false">Not flagged</button>
+            </div>
+          </div>
+
           <div class="gauge-block">
             <div class="gauge-header">
-              <label for="sensitivity-slider">Flag threshold per project type</label>
+              <label for="sensitivity-slider">Flag threshold per type</label>
               <output id="sensitivity-readout" for="sensitivity-slider" class="num">2.4%</output>
             </div>
 
@@ -87,23 +94,9 @@
 
           <form id="filter-form" class="filter-form" novalidate>
             <div class="filter-group">
-              <label for="filter-island">Island group</label>
-              <select id="filter-island" name="island">
-                <option value="">All islands</option>
-              </select>
-            </div>
-
-            <div class="filter-group">
               <label for="filter-region">Region</label>
               <select id="filter-region" name="region">
                 <option value="">All regions</option>
-              </select>
-            </div>
-
-            <div class="filter-group">
-              <label for="filter-province">Province</label>
-              <select id="filter-province" name="province">
-                <option value="">All provinces</option>
               </select>
             </div>
 
@@ -128,7 +121,11 @@
               </label>
               <label class="checkbox-label">
                 <input id="filter-low-confidence" type="checkbox" name="includeLowConfidence" checked>
-                <span>Include low-confidence pooled types</span>
+                <span>Include low-confidence types</span>
+              </label>
+              <label class="checkbox-label">
+                <input id="toggle-excluded" type="checkbox">
+                <span>Show 157 projects without a project-level ABC (not scored)</span>
               </label>
             </div>
 
@@ -136,41 +133,51 @@
               <button id="filter-reset" class="btn-secondary" type="button">Reset</button>
             </div>
           </form>
-        </aside>
-
-        <div id="map-panel" class="map-panel" aria-label="Project map">
-          <div class="map-controls">
-            <label class="checkbox-label">
-              <input id="toggle-all-scored" type="checkbox" checked>
-              <span>Show all scored projects</span>
-            </label>
-            <label class="checkbox-label">
-              <input id="toggle-excluded" type="checkbox">
-              <span>Show 157 projects without a project-level ABC (not scored)</span>
-            </label>
-          </div>
-          <div id="map-canvas" class="map-canvas" role="region" aria-label="Map of DPWH flood control projects"></div>
-          <div class="map-meta">
-            <div class="map-legend" aria-label="Map legend">
-              <span class="legend-item"><span class="legend-swatch swatch-flagged" aria-hidden="true"></span> Flagged project</span>
-              <span class="legend-item"><span class="legend-swatch swatch-lowconf" aria-hidden="true"></span> Flagged, low confidence</span>
-              <span class="legend-item"><span class="legend-swatch swatch-scored" aria-hidden="true"></span> Scored (unflagged)</span>
-              <span class="legend-item"><span class="legend-swatch swatch-excluded" aria-hidden="true"></span> Not scored (157, no ABC)</span>
-              <span class="legend-item"><span class="legend-swatch swatch-selected" aria-hidden="true"></span> Selected project</span>
-            </div>
-            <p class="map-note">Points are dense around Metro Manila and Central Luzon; zoom or click clusters to inspect individual projects.</p>
-            <p class="map-caveat">Flags are statistical, not findings of wrongdoing. There are no ground-truth labels. A flag can come from a data-entry error, a scope reduction, a very aggressive bid, or ordinary variation.</p>
-          </div>
         </div>
+      </aside>
 
-        <aside id="detail-panel" class="detail-panel" aria-label="Selected project details">
-          <p class="placeholder-note">Select a project from the flagged list or map to inspect its statistical comparison.</p>
-        </aside>
+      <div class="floating-controls" role="toolbar" aria-label="Map controls">
+        <button id="map-zoom-in" class="ctrl-btn" type="button" aria-label="Zoom in">+</button>
+        <button id="map-zoom-out" class="ctrl-btn" type="button" aria-label="Zoom out">−</button>
+        <button id="map-reset-view" class="ctrl-btn ctrl-btn-text" type="button">Reset view</button>
+        <button id="flagged-drawer-btn" class="ctrl-btn ctrl-btn-text" type="button" aria-expanded="false" aria-controls="flagged-drawer">Flagged list</button>
+      </div>
 
-        <div id="flagged-list" class="list-panel" aria-label="Flagged projects table">
-          <p class="placeholder-note">Loading flagged projects…</p>
+      <div class="floating-panel map-legend-card" aria-label="Map legend and disclaimer">
+        <div class="map-legend">
+          <span class="legend-item"><span class="legend-swatch swatch-flagged" aria-hidden="true"></span> Flagged</span>
+          <span class="legend-item"><span class="legend-swatch swatch-lowconf" aria-hidden="true"></span> Low-confidence flag</span>
+          <span class="legend-item"><span class="legend-swatch swatch-scored" aria-hidden="true"></span> Not flagged</span>
+          <span class="legend-item"><span class="legend-swatch swatch-cluster-flagged" aria-hidden="true"></span> Cluster with flags</span>
+          <span class="legend-item"><span class="legend-swatch swatch-selected" aria-hidden="true"></span> Selected</span>
+          <span class="legend-item"><span class="legend-swatch swatch-excluded" aria-hidden="true"></span> Not scored (157)</span>
+        </div>
+        <div class="map-caveat-bar">
+          <span>Flags are statistical, not findings of wrongdoing.</span>
+          <button id="caveat-more-btn" class="link-btn" type="button" aria-haspopup="dialog">More</button>
         </div>
       </div>
+
+      <aside id="detail-panel" class="floating-panel detail-panel" aria-label="Selected project details" tabindex="-1" hidden></aside>
+
+      <aside id="flagged-drawer" class="floating-panel flagged-drawer" aria-label="Flagged projects list" tabindex="-1" hidden>
+        <div class="drawer-bar">
+          <span class="drawer-title">Flagged projects</span>
+          <button id="flagged-drawer-close" class="btn-secondary btn-compact" type="button">Close</button>
+        </div>
+        <div id="flagged-list" class="drawer-body">
+          <p class="placeholder-note">Loading flagged projects…</p>
+        </div>
+      </aside>
+
+      <dialog id="caveat-dialog" class="figure-dialog" aria-labelledby="caveat-dialog-title">
+        <div class="figure-dialog-bar">
+          <span id="caveat-dialog-title" class="figure-dialog-title">Statistical notice and dataset limits</span>
+          <button id="caveat-dialog-close" class="btn-secondary" type="button">Close</button>
+        </div>
+        <p>Flags are statistical, not findings of wrongdoing. There are no ground-truth labels. A flag can come from a data-entry error, a scope reduction, a very aggressive bid, or ordinary variation.</p>
+        <p>Prototype scoring following paper Section 8; not reported in the paper; no ground-truth labels exist. The dataset covers completed projects only and has no physical scope data. Coordinates are dense around Metro Manila and Central Luzon; zoom or click clusters to inspect individual projects.</p>
+      </dialog>
     </section>
 
     <div class="reading-column">
@@ -421,8 +428,7 @@
     </div>
   </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script type="module" src="assets/config.js"></script>
   <script type="module" src="assets/state.js"></script>

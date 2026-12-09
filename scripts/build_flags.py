@@ -34,6 +34,7 @@ CLEAN_CSV = BASE / "data" / "raw" / "dpwh_flood_control_cleaned.csv"
 RAW_CSV = BASE / "data" / "raw" / "dpwh_flood_control_projects.csv"
 DATA_DIR = BASE / "docs" / "data"
 PROJECTS_OUT = DATA_DIR / "projects.json"
+DETAILS_OUT = DATA_DIR / "details.json"
 EXCLUDED_OUT = DATA_DIR / "excluded.json"
 MODEL_CARD_OUT = DATA_DIR / "model_card.json"
 SUMMARY_PATH = DATA_DIR / "summary.json"
@@ -495,6 +496,25 @@ def verify(df: pd.DataFrame, excluded: dict) -> None:
     print("\nVERIFY passed: all dataset and stratum counts match.")
 
 
+def build_details_payload(df: pd.DataFrame) -> dict:
+    """Write columnar descriptive fields in the exact same row order as projects.json."""
+    offices = df["DistrictEngineeringOffice"].astype(str).tolist()
+    office_vocab = sorted(set(offices))
+    office_lookup = {v: i for i, v in enumerate(office_vocab)}
+    return {
+        "n": int(len(df)),
+        "dicts": {
+            "DistrictEngineeringOffice": office_vocab,
+        },
+        "columns": {
+            "ProjectName": df["ProjectName"].astype(str).tolist(),
+            "DistrictEngineeringOffice": [office_lookup[v] for v in offices],
+            "StartDate": df["StartDate"].astype(str).tolist(),
+            "ActualCompletionDate": df["ActualCompletionDate"].astype(str).tolist(),
+        },
+    }
+
+
 def main() -> None:
     clean_df, raw_df = load_inputs()
     featured_df = prepare_features(clean_df)
@@ -505,12 +525,15 @@ def main() -> None:
     verify(scored_df, excluded_payload)
 
     projects_payload = build_projects_payload(scored_df)
+    details_payload = build_details_payload(scored_df)
     model_card_payload = build_model_card(scored_df, excluded_payload)
     flags_summary = build_flags_summary(scored_df)
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     with PROJECTS_OUT.open("w", encoding="utf-8") as f:
         json.dump(projects_payload, f, ensure_ascii=False, separators=(",", ":"))
+    with DETAILS_OUT.open("w", encoding="utf-8") as f:
+        json.dump(details_payload, f, ensure_ascii=False, separators=(",", ":"))
     with EXCLUDED_OUT.open("w", encoding="utf-8") as f:
         json.dump(excluded_payload, f, ensure_ascii=False, indent=2)
         f.write("\n")
@@ -529,6 +552,7 @@ def main() -> None:
 
     sha256 = hashlib.sha256(PROJECTS_OUT.read_bytes()).hexdigest()
     print(f"\nWrote {PROJECTS_OUT} ({PROJECTS_OUT.stat().st_size:,} bytes, sha256={sha256})")
+    print(f"Wrote {DETAILS_OUT} ({DETAILS_OUT.stat().st_size:,} bytes)")
     print(f"Wrote {EXCLUDED_OUT} ({EXCLUDED_OUT.stat().st_size:,} bytes)")
     print(f"Wrote {MODEL_CARD_OUT} ({MODEL_CARD_OUT.stat().st_size:,} bytes)")
     print(f"Updated {SUMMARY_PATH} ({SUMMARY_PATH.stat().st_size:,} bytes)")
