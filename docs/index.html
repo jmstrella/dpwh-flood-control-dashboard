@@ -8,6 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&family=Source+Serif+4:wght@600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
@@ -135,8 +138,29 @@
           </form>
         </aside>
 
-        <div id="map-panel" class="map-panel panel-placeholder" aria-label="Project map">
-          <p class="placeholder-note">Project map will render here.</p>
+        <div id="map-panel" class="map-panel" aria-label="Project map">
+          <div class="map-controls">
+            <label class="checkbox-label">
+              <input id="toggle-all-scored" type="checkbox" checked>
+              <span>Show all scored projects</span>
+            </label>
+            <label class="checkbox-label">
+              <input id="toggle-excluded" type="checkbox">
+              <span>Show 157 projects without a project-level ABC (not scored)</span>
+            </label>
+          </div>
+          <div id="map-canvas" class="map-canvas" role="region" aria-label="Map of DPWH flood control projects"></div>
+          <div class="map-meta">
+            <div class="map-legend" aria-label="Map legend">
+              <span class="legend-item"><span class="legend-swatch swatch-flagged" aria-hidden="true"></span> Flagged project</span>
+              <span class="legend-item"><span class="legend-swatch swatch-lowconf" aria-hidden="true"></span> Flagged, low confidence</span>
+              <span class="legend-item"><span class="legend-swatch swatch-scored" aria-hidden="true"></span> Scored (unflagged)</span>
+              <span class="legend-item"><span class="legend-swatch swatch-excluded" aria-hidden="true"></span> Not scored (157, no ABC)</span>
+              <span class="legend-item"><span class="legend-swatch swatch-selected" aria-hidden="true"></span> Selected project</span>
+            </div>
+            <p class="map-note">Points are dense around Metro Manila and Central Luzon; zoom or click clusters to inspect individual projects.</p>
+            <p class="map-caveat">Flags are statistical, not findings of wrongdoing. There are no ground-truth labels. A flag can come from a data-entry error, a scope reduction, a very aggressive bid, or ordinary variation.</p>
+          </div>
         </div>
 
         <aside id="detail-panel" class="detail-panel" aria-label="Selected project details">
@@ -179,6 +203,8 @@
     </div>
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <script type="module" src="assets/config.js"></script>
   <script type="module" src="assets/state.js"></script>
   <script type="module" src="assets/app.js"></script>

@@ -1,4 +1,4 @@
-import { SHOW_CONTRACTOR } from "./config.js";
+import { SHOW_CONTRACTOR, CARTO_API_KEY } from "./config.js";
 import {
   initStore,
   subscribe,
@@ -19,6 +19,29 @@ const listState = {
   sortDir: "desc",
   page: 1,
   lastSignature: "",
+};
+
+const PH_BOUNDS = [
+  [5.7, 117.0],
+  [20.6, 126.7],
+];
+const CARTO_ATTR =
+  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
+
+const mapState = {
+  map: null,
+  tileLayer: null,
+  tileTheme: null,
+  canvasRenderer: null,
+  allScoredGroup: null,
+  flaggedCluster: null,
+  excludedGroup: null,
+  selectionRing: null,
+  baseLayersBuilt: false,
+  lastFlaggedSignature: "",
+  lastSelectedId: null,
+  showAllScored: true,
+  showExcluded: false,
 };
 
 function getSystemDark() {
@@ -53,6 +76,7 @@ function applyTheme(theme) {
     btn.setAttribute("aria-pressed", String(isDark));
     btn.textContent = isDark ? "Light mode" : "Dark mode";
   }
+  updateMapTheme();
 }
 
 function setupThemeToggle() {
@@ -666,6 +690,258 @@ function renderDetailPanel(snapshot) {
   panel.appendChild(caveat);
 }
 
+function activeTheme() {
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+}
+
+function escapeHtml(text) {
+  return String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function tooltipHtml(projectId, type) {
+  return `<strong>${escapeHtml(projectId)}</strong><br>${escapeHtml(type)}`;
+}
+
+function mapColors(theme) {
+  if (theme === "dark") {
+    return {
+      flag: "#F56565",
+      stroke: "#E8EEF1",
+      neutral: "#718096",
+      water: "#63B3ED",
+    };
+  }
+  return {
+    flag: "#c53030",
+    stroke: "#13222C",
+    neutral: "#a0aec0",
+    water: "#2b6cb0",
+  };
+}
+
+function prefersReducedMotion() {
+  return (
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+function updateMapTheme() {
+  if (!mapState.map || typeof L === "undefined") return;
+  const theme = activeTheme();
+  if (mapState.tileTheme !== theme) {
+    if (mapState.tileLayer) {
+      mapState.map.removeLayer(mapState.tileLayer);
+    }
+    const stylePath = theme === "dark" ? "dark_all" : "light_all";
+    const keyQuery = CARTO_API_KEY ? `?key=${encodeURIComponent(CARTO_API_KEY)}` : "";
+    mapState.tileLayer = L.tileLayer(
+      `https://{s}.basemaps.cartocdn.com/${stylePath}/{z}/{x}/{y}{r}.png${keyQuery}`,
+      {
+        attribution: CARTO_ATTR,
+        subdomains: "abcd",
+        maxZoom: 19,
+      }
+    ).addTo(mapState.map);
+    mapState.tileTheme = theme;
+  }
+
+  const colors = mapColors(theme);
+  if (mapState.allScoredGroup) {
+    mapState.allScoredGroup.eachLayer((layer) => {
+      layer.setStyle({ fillColor: colors.neutral });
+    });
+  }
+  if (mapState.excludedGroup) {
+    mapState.excludedGroup.eachLayer((layer) => {
+      layer.setStyle({ color: colors.neutral });
+    });
+  }
+
+  // Force flagged marker re-styling on theme change if data already loaded.
+  mapState.lastFlaggedSignature = "";
+  const snap = getSnapshot();
+  if (snap.loaded) {
+    renderMapFlaggedLayer(snap);
+    renderMapSelection(snap, false);
+  }
+}
+
+function initMap() {
+  const el = document.getElementById("map-canvas");
+  if (!el) return;
+  if (typeof L === "undefined" || typeof L.markerClusterGroup !== "function") {
+    el.innerHTML = `<p class="placeholder-note">Map library could not be loaded.</p>`;
+    return;
+  }
+
+  const map = L.map(el, { preferCanvas: false, minZoom: 4, maxZoom: 19 });
+  map.fitBounds(PH_BOUNDS, { padding: [16, 16] });
+
+  mapState.map = map;
+  mapState.canvasRenderer = L.canvas({ padding: 0.5 });
+  mapState.allScoredGroup = L.layerGroup();
+  mapState.excludedGroup = L.layerGroup();
+  mapState.flaggedCluster = L.markerClusterGroup({
+    showCoverageOnHover: false,
+    spiderfyOnMaxZoom: true,
+    maxClusterRadius: 45,
+    iconCreateFunction(cluster) {
+      return L.divIcon({
+        html: `<span>${cluster.getChildCount()}</span>`,
+        className: "flag-cluster",
+        iconSize: L.point(32, 32),
+      });
+    },
+  });
+
+  updateMapTheme();
+  if (mapState.showAllScored) mapState.allScoredGroup.addTo(map);
+  mapState.flaggedCluster.addTo(map);
+  if (mapState.showExcluded) mapState.excludedGroup.addTo(map);
+
+  const toggleAll = document.getElementById("toggle-all-scored");
+  if (toggleAll) {
+    toggleAll.addEventListener("change", (e) => {
+      mapState.showAllScored = e.target.checked;
+      if (mapState.showAllScored) {
+        mapState.allScoredGroup.addTo(map);
+      } else {
+        map.removeLayer(mapState.allScoredGroup);
+      }
+    });
+  }
+
+  const toggleExcluded = document.getElementById("toggle-excluded");
+  if (toggleExcluded) {
+    toggleExcluded.addEventListener("change", (e) => {
+      mapState.showExcluded = e.target.checked;
+      if (mapState.showExcluded) {
+        mapState.excludedGroup.addTo(map);
+      } else {
+        map.removeLayer(mapState.excludedGroup);
+      }
+    });
+  }
+}
+
+function buildStaticMapLayers(snapshot) {
+  if (!mapState.map || mapState.baseLayersBuilt) return;
+  const colors = mapColors(activeTheme());
+
+  const scoredPayload = snapshot.allProjects || [];
+  const scoredMarkers = new Array(scoredPayload.length);
+  for (let i = 0; i < scoredPayload.length; i++) {
+    const p = scoredPayload[i];
+    const m = L.circleMarker([p.lat, p.lon], {
+      renderer: mapState.canvasRenderer,
+      radius: 3,
+      stroke: false,
+      fill: true,
+      fillColor: colors.neutral,
+      fillOpacity: 0.3,
+    });
+    m.bindTooltip(tooltipHtml(p.ProjectId, p.type), { direction: "top" });
+    m.on("click", () => selectProject(p.ProjectId));
+    scoredMarkers[i] = m;
+  }
+  for (const m of scoredMarkers) {
+    mapState.allScoredGroup.addLayer(m);
+  }
+
+  for (const ex of snapshot.excluded || []) {
+    if (ex.lat == null || ex.lon == null) continue;
+    const m = L.circleMarker([ex.lat, ex.lon], {
+      radius: 5,
+      fill: false,
+      fillOpacity: 0,
+      color: colors.neutral,
+      weight: 1.5,
+      opacity: 0.85,
+    });
+    m.bindTooltip(tooltipHtml(ex.ProjectId, ex.type), { direction: "top" });
+    m.bindPopup("No ABC available. Not scored (clustered contract or MYCA).");
+    mapState.excludedGroup.addLayer(m);
+  }
+
+  mapState.baseLayersBuilt = true;
+}
+
+function renderMapFlaggedLayer(snapshot) {
+  if (!mapState.map || !mapState.flaggedCluster) return;
+  const sig = `${activeTheme()}|${snapshot.sensitivity}|${JSON.stringify(snapshot.filters)}`;
+  if (sig === mapState.lastFlaggedSignature) return;
+  mapState.lastFlaggedSignature = sig;
+
+  const colors = mapColors(activeTheme());
+  const flagged = snapshot.flaggedProjects;
+  const markers = new Array(flagged.length);
+  for (let i = 0; i < flagged.length; i++) {
+    const p = flagged[i];
+    const m = L.circleMarker([p.lat, p.lon], {
+      radius: 7,
+      fillColor: colors.flag,
+      fillOpacity: 0.88,
+      color: colors.stroke,
+      weight: p.lowConfidence ? 2.5 : 1.5,
+      dashArray: p.lowConfidence ? "4 3" : null,
+    });
+    m.bindTooltip(tooltipHtml(p.ProjectId, p.type), { direction: "top" });
+    m.on("click", () => selectProject(p.ProjectId));
+    markers[i] = m;
+  }
+
+  mapState.flaggedCluster.clearLayers();
+  if (markers.length) {
+    mapState.flaggedCluster.addLayers(markers);
+  }
+}
+
+function renderMapSelection(snapshot, allowFly) {
+  if (!mapState.map) return;
+  const p = snapshot.selectedProject;
+  const nextId = p ? p.ProjectId : null;
+  const idChanged = nextId !== mapState.lastSelectedId;
+  mapState.lastSelectedId = nextId;
+
+  if (mapState.selectionRing) {
+    mapState.map.removeLayer(mapState.selectionRing);
+    mapState.selectionRing = null;
+  }
+
+  if (!p) return;
+
+  const colors = mapColors(activeTheme());
+  mapState.selectionRing = L.circleMarker([p.lat, p.lon], {
+    radius: 12,
+    fill: false,
+    fillOpacity: 0,
+    color: colors.water,
+    weight: 3,
+    interactive: false,
+  }).addTo(mapState.map);
+
+  if (allowFly && idChanged) {
+    const targetZoom = Math.max(mapState.map.getZoom(), 11);
+    mapState.map.flyTo([p.lat, p.lon], targetZoom, {
+      animate: !prefersReducedMotion(),
+      duration: 0.45,
+    });
+  }
+}
+
+function renderMap(snapshot) {
+  if (!mapState.map || !snapshot.loaded) return;
+  buildStaticMapLayers(snapshot);
+  renderMapFlaggedLayer(snapshot);
+  renderMapSelection(snapshot, true);
+}
+
 function render(snapshot) {
   renderSummary(snapshot);
   renderGauge(snapshot.sensitivity, snapshot.flaggedProjects.length);
@@ -674,10 +950,12 @@ function render(snapshot) {
   }
   renderFlaggedList(snapshot);
   renderDetailPanel(snapshot);
+  renderMap(snapshot);
 }
 
 document.addEventListener("DOMContentLoaded", () => {
   setupThemeToggle();
+  initMap();
   bindControls();
   subscribe(render);
   initStore();
