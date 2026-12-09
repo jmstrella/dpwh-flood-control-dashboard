@@ -1380,5 +1380,673 @@
       "hi": 8.0,
       "count": 0
     }
-  ]
+  ],
+  "flags": {
+    "thresholds": {
+      "1": {
+        "t": 1.0,
+        "cutoff": 99.0,
+        "totalFlagged": 105,
+        "flagRatePct": 1.0826974633945143,
+        "byType": [
+          {
+            "type": "Construction of Flood Mitigation Structure",
+            "n": 6253,
+            "flagged": 66,
+            "flagRatePct": 1.0554933631856709,
+            "shareOfFlagsPct": 62.857142857142854,
+            "shareOfProjectsPct": 64.47721179624665,
+            "lowConfidence": false
+          },
+          {
+            "type": "Construction of Slope Protection Structure",
+            "n": 737,
+            "flagged": 8,
+            "flagRatePct": 1.0854816824966078,
+            "shareOfFlagsPct": 7.6190476190476195,
+            "shareOfProjectsPct": 7.599505052588162,
+            "lowConfidence": false
+          },
+          {
+            "type": "Construction of Revetment",
+            "n": 731,
+            "flagged": 8,
+            "flagRatePct": 1.094391244870041,
+            "shareOfFlagsPct": 7.6190476190476195,
+            "shareOfProjectsPct": 7.537636626108476,
+            "lowConfidence": false
+          },
+          {
+            "type": "Construction of Drainage Structure",
+            "n": 664,
+            "flagged": 7,
+            "flagRatePct": 1.0542168674698795,
+            "shareOfFlagsPct": 6.666666666666667,
+            "shareOfProjectsPct": 6.846772530418644,
+            "lowConfidence": false
+          },
+          {
+            "type": "Rehabilitation / Major Repair of Flood Control Structure",
+            "n": 628,
+            "flagged": 7,
+            "flagRatePct": 1.1146496815286624,
+            "shareOfFlagsPct": 6.666666666666667,
+            "shareOfProjectsPct": 6.4755619715405235,
+            "lowConfidence": false
+          },
+          {
+            "type": "Construction of Dike",
+            "n": 224,
+            "flagged": 3,
+            "flagRatePct": 1.3392857142857142,
+            "shareOfFlagsPct": 2.857142857142857,
+            "shareOfProjectsPct": 2.3097545885749637,
+            "lowConfidence": false
+          },
+          {
+            "type": "Rehabilitation / Major Repair of Drainage Structure",
+            "n": 214,
+            "flagged": 3,
+            "flagRatePct": 1.4018691588785046,
+            "shareOfFlagsPct": 2.857142857142857,
+            "shareOfProjectsPct": 2.2066405444421533,
+            "lowConfidence": false
+          },
+          {
+            "type": "Construction of Flood Mitigation Facility",
+            "n": 169,
+            "flagged": 2,
+            "flagRatePct": 1.183431952662722,
+            "shareOfFlagsPct": 1.9047619047619049,
+            "shareOfProjectsPct": 1.742627345844504,
+            "lowConfidence": false
+          },
+          {
+            "type": "Other (10 minor types)",
+            "n": 78,
+            "flagged": 1,
+            "flagRatePct": 1.282051282051282,
+            "shareOfFlagsPct": 0.9523809523809524,
+            "shareOfProjectsPct": 0.8042895442359249,
+            "lowConfidence": true
+          }
+        ],
+        "byRegion": [
+          {
+            "region": "Region III",
+            "n": 1617,
+            "flagged": 4,
+            "flagRatePct": 0.24737167594310452,
+            "shareOfFlagsPct": 3.8095238095238098,
+            "shareOfProjectsPct": 16.673540936275522
+          },
+          {
+            "region": "National Capital Region",
+            "n": 1057,
+            "flagged": 1,
+            "flagRatePct": 0.0946073793755913,
+            "shareOfFlagsPct": 0.9523809523809524,
+            "shareOfProjectsPct": 10.89915446483811
+          },
+          {
+            "region": "Region I",
+            "n": 843,
+            "flagged": 14,
+            "flagRatePct": 1.6607354685646498,
+            "shareOfFlagsPct": 13.333333333333334,
+            "shareOfProjectsPct": 8.692513920395958
+          },
+          {
+            "region": "Region IV-A",
+            "n": 813,
+            "flagged": 8,
+            "flagRatePct": 0.984009840098401,
+            "shareOfFlagsPct": 7.6190476190476195,
+            "shareOfProjectsPct": 8.383171787997526
+          },
+          {
+            "region": "Region V",
+            "n": 782,
+            "flagged": 26,
+            "flagRatePct": 3.324808184143223,
+            "shareOfFlagsPct": 24.761904761904763,
+            "shareOfProjectsPct": 8.063518251185812
+          },
+          {
+            "region": "Region II",
+            "n": 626,
+            "flagged": 11,
+            "flagRatePct": 1.7571884984025559,
+            "shareOfFlagsPct": 10.476190476190476,
+            "shareOfProjectsPct": 6.454939162713962
+          },
+          {
+            "region": "Region VII",
+            "n": 614,
+            "flagged": 2,
+            "flagRatePct": 0.32573289902280134,
+            "shareOfFlagsPct": 1.9047619047619049,
+            "shareOfProjectsPct": 6.331202309754588
+          },
+          {
+            "region": "Region VIII",
+            "n": 511,
+            "flagged": 4,
+            "flagRatePct": 0.7827788649706457,
+            "shareOfFlagsPct": 3.8095238095238098,
+            "shareOfProjectsPct": 5.269127655186637
+          },
+          {
+            "region": "Region VI",
+            "n": 502,
+            "flagged": 3,
+            "flagRatePct": 0.5976095617529881,
+            "shareOfFlagsPct": 2.857142857142857,
+            "shareOfProjectsPct": 5.176325015467106
+          },
+          {
+            "region": "Region IV-B",
+            "n": 491,
+            "flagged": 18,
+            "flagRatePct": 3.6659877800407332,
+            "shareOfFlagsPct": 17.142857142857142,
+            "shareOfProjectsPct": 5.062899566921015
+          },
+          {
+            "region": "Region X",
+            "n": 426,
+            "flagged": 4,
+            "flagRatePct": 0.9389671361502347,
+            "shareOfFlagsPct": 3.8095238095238098,
+            "shareOfProjectsPct": 4.392658280057744
+          },
+          {
+            "region": "Cordillera Administrative Region",
+            "n": 347,
+            "flagged": 3,
+            "flagRatePct": 0.8645533141210375,
+            "shareOfFlagsPct": 2.857142857142857,
+            "shareOfProjectsPct": 3.5780573314085378
+          },
+          {
+            "region": "Region XI",
+            "n": 344,
+            "flagged": 0,
+            "flagRatePct": 0.0,
+            "shareOfFlagsPct": 0.0,
+            "shareOfProjectsPct": 3.547123118168695
+          },
+          {
+            "region": "Region XIII",
+            "n": 302,
+            "flagged": 4,
+            "flagRatePct": 1.3245033112582782,
+            "shareOfFlagsPct": 3.8095238095238098,
+            "shareOfProjectsPct": 3.1140441328108888
+          },
+          {
+            "region": "Region XII",
+            "n": 291,
+            "flagged": 3,
+            "flagRatePct": 1.0309278350515463,
+            "shareOfFlagsPct": 2.857142857142857,
+            "shareOfProjectsPct": 3.000618684264797
+          },
+          {
+            "region": "Region IX",
+            "n": 132,
+            "flagged": 0,
+            "flagRatePct": 0.0,
+            "shareOfFlagsPct": 0.0,
+            "shareOfProjectsPct": 1.3611053825531036
+          }
+        ]
+      },
+      "2.4": {
+        "t": 2.4,
+        "cutoff": 97.6,
+        "totalFlagged": 243,
+        "flagRatePct": 2.5056712724273047,
+        "byType": [
+          {
+            "type": "Construction of Flood Mitigation Structure",
+            "n": 6253,
+            "flagged": 154,
+            "flagRatePct": 2.462817847433232,
+            "shareOfFlagsPct": 63.37448559670782,
+            "shareOfProjectsPct": 64.47721179624665,
+            "lowConfidence": false
+          },
+          {
+            "type": "Construction of Slope Protection Structure",
+            "n": 737,
+            "flagged": 19,
+            "flagRatePct": 2.578018995929444,
+            "shareOfFlagsPct": 7.818930041152264,
+            "shareOfProjectsPct": 7.599505052588162,
+            "lowConfidence": false
+          },
+          {
+            "type": "Construction of Revetment",
+            "n": 731,
+            "flagged": 18,
+            "flagRatePct": 2.462380300957592,
+            "shareOfFlagsPct": 7.4074074074074066,
+            "shareOfProjectsPct": 7.537636626108476,
+            "lowConfidence": false
+          },
+          {
+            "type": "Construction of Drainage Structure",
+            "n": 664,
+            "flagged": 17,
+            "flagRatePct": 2.5602409638554215,
+            "shareOfFlagsPct": 6.995884773662551,
+            "shareOfProjectsPct": 6.846772530418644,
+            "lowConfidence": false
+          },
+          {
+            "type": "Rehabilitation / Major Repair of Flood Control Structure",
+            "n": 628,
+            "flagged": 16,
+            "flagRatePct": 2.547770700636943,
+            "shareOfFlagsPct": 6.584362139917696,
+            "shareOfProjectsPct": 6.4755619715405235,
+            "lowConfidence": false
+          },
+          {
+            "type": "Construction of Dike",
+            "n": 224,
+            "flagged": 6,
+            "flagRatePct": 2.6785714285714284,
+            "shareOfFlagsPct": 2.4691358024691357,
+            "shareOfProjectsPct": 2.3097545885749637,
+            "lowConfidence": false
+          },
+          {
+            "type": "Rehabilitation / Major Repair of Drainage Structure",
+            "n": 214,
+            "flagged": 6,
+            "flagRatePct": 2.803738317757009,
+            "shareOfFlagsPct": 2.4691358024691357,
+            "shareOfProjectsPct": 2.2066405444421533,
+            "lowConfidence": false
+          },
+          {
+            "type": "Construction of Flood Mitigation Facility",
+            "n": 169,
+            "flagged": 5,
+            "flagRatePct": 2.9585798816568047,
+            "shareOfFlagsPct": 2.05761316872428,
+            "shareOfProjectsPct": 1.742627345844504,
+            "lowConfidence": false
+          },
+          {
+            "type": "Other (10 minor types)",
+            "n": 78,
+            "flagged": 2,
+            "flagRatePct": 2.564102564102564,
+            "shareOfFlagsPct": 0.823045267489712,
+            "shareOfProjectsPct": 0.8042895442359249,
+            "lowConfidence": true
+          }
+        ],
+        "byRegion": [
+          {
+            "region": "Region III",
+            "n": 1617,
+            "flagged": 18,
+            "flagRatePct": 1.1131725417439702,
+            "shareOfFlagsPct": 7.4074074074074066,
+            "shareOfProjectsPct": 16.673540936275522
+          },
+          {
+            "region": "National Capital Region",
+            "n": 1057,
+            "flagged": 10,
+            "flagRatePct": 0.9460737937559129,
+            "shareOfFlagsPct": 4.11522633744856,
+            "shareOfProjectsPct": 10.89915446483811
+          },
+          {
+            "region": "Region I",
+            "n": 843,
+            "flagged": 37,
+            "flagRatePct": 4.389086595492289,
+            "shareOfFlagsPct": 15.22633744855967,
+            "shareOfProjectsPct": 8.692513920395958
+          },
+          {
+            "region": "Region IV-A",
+            "n": 813,
+            "flagged": 14,
+            "flagRatePct": 1.7220172201722017,
+            "shareOfFlagsPct": 5.761316872427984,
+            "shareOfProjectsPct": 8.383171787997526
+          },
+          {
+            "region": "Region V",
+            "n": 782,
+            "flagged": 53,
+            "flagRatePct": 6.7774936061381075,
+            "shareOfFlagsPct": 21.810699588477366,
+            "shareOfProjectsPct": 8.063518251185812
+          },
+          {
+            "region": "Region II",
+            "n": 626,
+            "flagged": 21,
+            "flagRatePct": 3.3546325878594248,
+            "shareOfFlagsPct": 8.641975308641975,
+            "shareOfProjectsPct": 6.454939162713962
+          },
+          {
+            "region": "Region VII",
+            "n": 614,
+            "flagged": 3,
+            "flagRatePct": 0.4885993485342019,
+            "shareOfFlagsPct": 1.2345679012345678,
+            "shareOfProjectsPct": 6.331202309754588
+          },
+          {
+            "region": "Region VIII",
+            "n": 511,
+            "flagged": 8,
+            "flagRatePct": 1.5655577299412915,
+            "shareOfFlagsPct": 3.292181069958848,
+            "shareOfProjectsPct": 5.269127655186637
+          },
+          {
+            "region": "Region VI",
+            "n": 502,
+            "flagged": 8,
+            "flagRatePct": 1.593625498007968,
+            "shareOfFlagsPct": 3.292181069958848,
+            "shareOfProjectsPct": 5.176325015467106
+          },
+          {
+            "region": "Region IV-B",
+            "n": 491,
+            "flagged": 33,
+            "flagRatePct": 6.720977596741344,
+            "shareOfFlagsPct": 13.580246913580247,
+            "shareOfProjectsPct": 5.062899566921015
+          },
+          {
+            "region": "Region X",
+            "n": 426,
+            "flagged": 10,
+            "flagRatePct": 2.3474178403755865,
+            "shareOfFlagsPct": 4.11522633744856,
+            "shareOfProjectsPct": 4.392658280057744
+          },
+          {
+            "region": "Cordillera Administrative Region",
+            "n": 347,
+            "flagged": 9,
+            "flagRatePct": 2.5936599423631126,
+            "shareOfFlagsPct": 3.7037037037037033,
+            "shareOfProjectsPct": 3.5780573314085378
+          },
+          {
+            "region": "Region XI",
+            "n": 344,
+            "flagged": 1,
+            "flagRatePct": 0.29069767441860467,
+            "shareOfFlagsPct": 0.411522633744856,
+            "shareOfProjectsPct": 3.547123118168695
+          },
+          {
+            "region": "Region XIII",
+            "n": 302,
+            "flagged": 8,
+            "flagRatePct": 2.6490066225165565,
+            "shareOfFlagsPct": 3.292181069958848,
+            "shareOfProjectsPct": 3.1140441328108888
+          },
+          {
+            "region": "Region XII",
+            "n": 291,
+            "flagged": 7,
+            "flagRatePct": 2.405498281786942,
+            "shareOfFlagsPct": 2.880658436213992,
+            "shareOfProjectsPct": 3.000618684264797
+          },
+          {
+            "region": "Region IX",
+            "n": 132,
+            "flagged": 3,
+            "flagRatePct": 2.272727272727273,
+            "shareOfFlagsPct": 1.2345679012345678,
+            "shareOfProjectsPct": 1.3611053825531036
+          }
+        ]
+      },
+      "3": {
+        "t": 3.0,
+        "cutoff": 97.0,
+        "totalFlagged": 301,
+        "flagRatePct": 3.103732728397608,
+        "byType": [
+          {
+            "type": "Construction of Flood Mitigation Structure",
+            "n": 6253,
+            "flagged": 191,
+            "flagRatePct": 3.0545338237645927,
+            "shareOfFlagsPct": 63.45514950166113,
+            "shareOfProjectsPct": 64.47721179624665,
+            "lowConfidence": false
+          },
+          {
+            "type": "Construction of Slope Protection Structure",
+            "n": 737,
+            "flagged": 23,
+            "flagRatePct": 3.1207598371777476,
+            "shareOfFlagsPct": 7.641196013289036,
+            "shareOfProjectsPct": 7.599505052588162,
+            "lowConfidence": false
+          },
+          {
+            "type": "Construction of Revetment",
+            "n": 731,
+            "flagged": 23,
+            "flagRatePct": 3.146374829001368,
+            "shareOfFlagsPct": 7.641196013289036,
+            "shareOfProjectsPct": 7.537636626108476,
+            "lowConfidence": false
+          },
+          {
+            "type": "Construction of Drainage Structure",
+            "n": 664,
+            "flagged": 21,
+            "flagRatePct": 3.1626506024096384,
+            "shareOfFlagsPct": 6.976744186046512,
+            "shareOfProjectsPct": 6.846772530418644,
+            "lowConfidence": false
+          },
+          {
+            "type": "Rehabilitation / Major Repair of Flood Control Structure",
+            "n": 628,
+            "flagged": 20,
+            "flagRatePct": 3.1847133757961785,
+            "shareOfFlagsPct": 6.64451827242525,
+            "shareOfProjectsPct": 6.4755619715405235,
+            "lowConfidence": false
+          },
+          {
+            "type": "Construction of Dike",
+            "n": 224,
+            "flagged": 7,
+            "flagRatePct": 3.125,
+            "shareOfFlagsPct": 2.3255813953488373,
+            "shareOfProjectsPct": 2.3097545885749637,
+            "lowConfidence": false
+          },
+          {
+            "type": "Rehabilitation / Major Repair of Drainage Structure",
+            "n": 214,
+            "flagged": 7,
+            "flagRatePct": 3.2710280373831773,
+            "shareOfFlagsPct": 2.3255813953488373,
+            "shareOfProjectsPct": 2.2066405444421533,
+            "lowConfidence": false
+          },
+          {
+            "type": "Construction of Flood Mitigation Facility",
+            "n": 169,
+            "flagged": 6,
+            "flagRatePct": 3.5502958579881656,
+            "shareOfFlagsPct": 1.9933554817275747,
+            "shareOfProjectsPct": 1.742627345844504,
+            "lowConfidence": false
+          },
+          {
+            "type": "Other (10 minor types)",
+            "n": 78,
+            "flagged": 3,
+            "flagRatePct": 3.8461538461538463,
+            "shareOfFlagsPct": 0.9966777408637874,
+            "shareOfProjectsPct": 0.8042895442359249,
+            "lowConfidence": true
+          }
+        ],
+        "byRegion": [
+          {
+            "region": "Region III",
+            "n": 1617,
+            "flagged": 26,
+            "flagRatePct": 1.6079158936301792,
+            "shareOfFlagsPct": 8.637873754152823,
+            "shareOfProjectsPct": 16.673540936275522
+          },
+          {
+            "region": "National Capital Region",
+            "n": 1057,
+            "flagged": 14,
+            "flagRatePct": 1.3245033112582782,
+            "shareOfFlagsPct": 4.651162790697675,
+            "shareOfProjectsPct": 10.89915446483811
+          },
+          {
+            "region": "Region I",
+            "n": 843,
+            "flagged": 45,
+            "flagRatePct": 5.338078291814947,
+            "shareOfFlagsPct": 14.950166112956811,
+            "shareOfProjectsPct": 8.692513920395958
+          },
+          {
+            "region": "Region IV-A",
+            "n": 813,
+            "flagged": 16,
+            "flagRatePct": 1.968019680196802,
+            "shareOfFlagsPct": 5.3156146179401995,
+            "shareOfProjectsPct": 8.383171787997526
+          },
+          {
+            "region": "Region V",
+            "n": 782,
+            "flagged": 61,
+            "flagRatePct": 7.8005115089514065,
+            "shareOfFlagsPct": 20.26578073089701,
+            "shareOfProjectsPct": 8.063518251185812
+          },
+          {
+            "region": "Region II",
+            "n": 626,
+            "flagged": 32,
+            "flagRatePct": 5.111821086261981,
+            "shareOfFlagsPct": 10.631229235880399,
+            "shareOfProjectsPct": 6.454939162713962
+          },
+          {
+            "region": "Region VII",
+            "n": 614,
+            "flagged": 6,
+            "flagRatePct": 0.9771986970684038,
+            "shareOfFlagsPct": 1.9933554817275747,
+            "shareOfProjectsPct": 6.331202309754588
+          },
+          {
+            "region": "Region VIII",
+            "n": 511,
+            "flagged": 9,
+            "flagRatePct": 1.761252446183953,
+            "shareOfFlagsPct": 2.990033222591362,
+            "shareOfProjectsPct": 5.269127655186637
+          },
+          {
+            "region": "Region VI",
+            "n": 502,
+            "flagged": 9,
+            "flagRatePct": 1.7928286852589643,
+            "shareOfFlagsPct": 2.990033222591362,
+            "shareOfProjectsPct": 5.176325015467106
+          },
+          {
+            "region": "Region IV-B",
+            "n": 491,
+            "flagged": 35,
+            "flagRatePct": 7.128309572301425,
+            "shareOfFlagsPct": 11.627906976744185,
+            "shareOfProjectsPct": 5.062899566921015
+          },
+          {
+            "region": "Region X",
+            "n": 426,
+            "flagged": 14,
+            "flagRatePct": 3.286384976525822,
+            "shareOfFlagsPct": 4.651162790697675,
+            "shareOfProjectsPct": 4.392658280057744
+          },
+          {
+            "region": "Cordillera Administrative Region",
+            "n": 347,
+            "flagged": 11,
+            "flagRatePct": 3.170028818443804,
+            "shareOfFlagsPct": 3.6544850498338874,
+            "shareOfProjectsPct": 3.5780573314085378
+          },
+          {
+            "region": "Region XI",
+            "n": 344,
+            "flagged": 2,
+            "flagRatePct": 0.5813953488372093,
+            "shareOfFlagsPct": 0.6644518272425249,
+            "shareOfProjectsPct": 3.547123118168695
+          },
+          {
+            "region": "Region XIII",
+            "n": 302,
+            "flagged": 8,
+            "flagRatePct": 2.6490066225165565,
+            "shareOfFlagsPct": 2.6578073089700998,
+            "shareOfProjectsPct": 3.1140441328108888
+          },
+          {
+            "region": "Region XII",
+            "n": 291,
+            "flagged": 9,
+            "flagRatePct": 3.0927835051546393,
+            "shareOfFlagsPct": 2.990033222591362,
+            "shareOfProjectsPct": 3.000618684264797
+          },
+          {
+            "region": "Region IX",
+            "n": 132,
+            "flagged": 4,
+            "flagRatePct": 3.0303030303030303,
+            "shareOfFlagsPct": 1.3289036544850499,
+            "shareOfProjectsPct": 1.3611053825531036
+          }
+        ]
+      }
+    },
+    "extremeOverlapAt2_4": {
+      "extremeTotal": 235,
+      "flaggedTotal": 243,
+      "flaggedAndExtreme": 113,
+      "flaggedOnly": 130,
+      "extremeOnly": 122
+    }
+  }
 }

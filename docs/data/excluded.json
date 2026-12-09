@@ -1,0 +1,1423 @@
+{
+  "count": 157,
+  "countsByReason": {
+    "Clustered": 129,
+    "MYCA": 28
+  },
+  "missingCoordsCount": 0,
+  "projects": [
+    {
+      "ProjectId": "P00726656LZ",
+      "lat": 16.3885,
+      "lon": 120.5978,
+      "region": "Cordillera Administrative Region",
+      "province": "Benguet",
+      "type": "Construction of Revetment",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00821529LZ",
+      "lat": 16.4267,
+      "lon": 120.5998,
+      "region": "Cordillera Administrative Region",
+      "province": "Benguet",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00620481LZ",
+      "lat": 16.93091,
+      "lon": 121.44129,
+      "region": "Cordillera Administrative Region",
+      "province": "Ifugao",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00620482LZ",
+      "lat": 16.92942,
+      "lon": 121.43543,
+      "region": "Cordillera Administrative Region",
+      "province": "Ifugao",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00621003LZ",
+      "lat": 16.8047,
+      "lon": 121.1319,
+      "region": "Cordillera Administrative Region",
+      "province": "Ifugao",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00421301LZ",
+      "lat": 14.53151,
+      "lon": 120.99275,
+      "region": "National Capital Region",
+      "province": "Metro Manila",
+      "type": "Construction of Revetment",
+      "reason": "MYCA"
+    },
+    {
+      "ProjectId": "P00845917LZ",
+      "lat": 15.917,
+      "lon": 120.356,
+      "region": "Region I",
+      "province": "Pangasinan",
+      "type": "Rehabilitation / Major Repair of Flood Control Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00845918LZ",
+      "lat": 15.892,
+      "lon": 120.446,
+      "region": "Region I",
+      "province": "Pangasinan",
+      "type": "Rehabilitation / Major Repair of Flood Control Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00845923LZ",
+      "lat": 15.895,
+      "lon": 120.46,
+      "region": "Region I",
+      "province": "Pangasinan",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00727336LZ",
+      "lat": 15.7462,
+      "lon": 120.4618,
+      "region": "Region I",
+      "province": "Pangasinan",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00727339LZ",
+      "lat": 15.75524,
+      "lon": 120.48266,
+      "region": "Region I",
+      "province": "Pangasinan",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00727340LZ",
+      "lat": 15.7606,
+      "lon": 120.4542,
+      "region": "Region I",
+      "province": "Pangasinan",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00825216LZ",
+      "lat": 15.786,
+      "lon": 120.367,
+      "region": "Region I",
+      "province": "Pangasinan",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00825217LZ",
+      "lat": 15.758,
+      "lon": 120.449,
+      "region": "Region I",
+      "province": "Pangasinan",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00448928LZ",
+      "lat": 18.35023,
+      "lon": 121.64527,
+      "region": "Region II",
+      "province": "Cagayan",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "MYCA"
+    },
+    {
+      "ProjectId": "P00448930LZ",
+      "lat": 18.35087,
+      "lon": 121.64411,
+      "region": "Region II",
+      "province": "Cagayan",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "MYCA"
+    },
+    {
+      "ProjectId": "P00561804LZ",
+      "lat": 14.7522,
+      "lon": 121.1416,
+      "region": "Region IV-A",
+      "province": "Rizal",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00421352LZ",
+      "lat": 14.30557,
+      "lon": 121.0751,
+      "region": "Region IV-A",
+      "province": "Laguna",
+      "type": "Construction of Flood Mitigation Facility",
+      "reason": "MYCA"
+    },
+    {
+      "ProjectId": "P00632882LZ",
+      "lat": 14.32702,
+      "lon": 121.02907,
+      "region": "Region IV-A",
+      "province": "Cavite",
+      "type": "Construction of Drainage Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00632885LZ",
+      "lat": 14.29138,
+      "lon": 121.0006,
+      "region": "Region IV-A",
+      "province": "Cavite",
+      "type": "Construction of Drainage Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00737512LZ",
+      "lat": 14.29174,
+      "lon": 121.0008,
+      "region": "Region IV-A",
+      "province": "Cavite",
+      "type": "Construction of Drainage Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00737513LZ",
+      "lat": 14.30692,
+      "lon": 121.00956,
+      "region": "Region IV-A",
+      "province": "Cavite",
+      "type": "Construction of Drainage Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00639490LZ",
+      "lat": 14.23999,
+      "lon": 120.95817,
+      "region": "Region IV-A",
+      "province": "Cavite",
+      "type": "Construction of Drainage Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00639491LZ",
+      "lat": 14.21803,
+      "lon": 120.98452,
+      "region": "Region IV-A",
+      "province": "Cavite",
+      "type": "Construction of Drainage Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00639492LZ",
+      "lat": 14.2399,
+      "lon": 120.98682,
+      "region": "Region IV-A",
+      "province": "Cavite",
+      "type": "Construction of Drainage Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00737514LZ",
+      "lat": 14.21525,
+      "lon": 120.9715,
+      "region": "Region IV-A",
+      "province": "Cavite",
+      "type": "Construction of Drainage Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00631298LZ",
+      "lat": 14.44815,
+      "lon": 120.93969,
+      "region": "Region IV-A",
+      "province": "Cavite",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00641931LZ",
+      "lat": 14.4418,
+      "lon": 120.95122,
+      "region": "Region IV-A",
+      "province": "Cavite",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00632879LZ",
+      "lat": 14.31562,
+      "lon": 121.05899,
+      "region": "Region IV-A",
+      "province": "Cavite",
+      "type": "Construction of Drainage Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00632880LZ",
+      "lat": 14.30987,
+      "lon": 121.05001,
+      "region": "Region IV-A",
+      "province": "Cavite",
+      "type": "Construction of Drainage Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00632881LZ",
+      "lat": 14.30486,
+      "lon": 121.04473,
+      "region": "Region IV-A",
+      "province": "Cavite",
+      "type": "Construction of Drainage Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00726220LZ",
+      "lat": 14.30775,
+      "lon": 121.05214,
+      "region": "Region IV-A",
+      "province": "Cavite",
+      "type": "Construction of Revetment",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00621106LZ",
+      "lat": 12.94787,
+      "lon": 120.82745,
+      "region": "Region IV-B",
+      "province": "Occidental Mindoro",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00621107LZ",
+      "lat": 12.94787,
+      "lon": 120.82745,
+      "region": "Region IV-B",
+      "province": "Occidental Mindoro",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00621108LZ",
+      "lat": 12.95974,
+      "lon": 120.85993,
+      "region": "Region IV-B",
+      "province": "Occidental Mindoro",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00621109LZ",
+      "lat": 12.97538,
+      "lon": 120.91526,
+      "region": "Region IV-B",
+      "province": "Occidental Mindoro",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00561448LZ",
+      "lat": 12.452,
+      "lon": 122.026,
+      "region": "Region IV-B",
+      "province": "Romblon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00561578LZ",
+      "lat": 12.283,
+      "lon": 122.0,
+      "region": "Region IV-B",
+      "province": "Romblon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00631321LZ",
+      "lat": 12.48526,
+      "lon": 122.51937,
+      "region": "Region IV-B",
+      "province": "Romblon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00443081MN",
+      "lat": 8.51074,
+      "lon": 123.27997,
+      "region": "Region IX",
+      "province": "Zamboanga del Norte",
+      "type": "Construction of Drainage Structure",
+      "reason": "MYCA"
+    },
+    {
+      "ProjectId": "P00448880LZ",
+      "lat": 13.44559,
+      "lon": 123.29446,
+      "region": "Region V",
+      "province": "Camarines Sur",
+      "type": "Rehabilitation / Major Repair of Flood Control Structure",
+      "reason": "MYCA"
+    },
+    {
+      "ProjectId": "P00448861LZ",
+      "lat": 12.66377,
+      "lon": 123.87676,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "MYCA"
+    },
+    {
+      "ProjectId": "P00448887LZ",
+      "lat": 12.6704,
+      "lon": 123.87704,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Rehabilitation / Major Repair of Flood Control Structure",
+      "reason": "MYCA"
+    },
+    {
+      "ProjectId": "P00526344LZ",
+      "lat": 12.78223,
+      "lon": 123.99146,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00620755LZ",
+      "lat": 12.87252,
+      "lon": 124.08635,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00632975LZ",
+      "lat": 12.90858,
+      "lon": 124.1018,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00631473LZ",
+      "lat": 12.73196,
+      "lon": 124.02029,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00727226LZ",
+      "lat": 12.73248,
+      "lon": 123.98912,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00632976LZ",
+      "lat": 12.6625,
+      "lon": 123.93389,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00737576LZ",
+      "lat": 12.63887,
+      "lon": 123.91168,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00631477LZ",
+      "lat": 13.06716,
+      "lon": 124.18116,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00639549LZ",
+      "lat": 12.91986,
+      "lon": 123.67127,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00742485LZ",
+      "lat": 12.8711,
+      "lon": 123.69656,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Rehabilitation / Major Repair of Flood Control Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00620753LZ",
+      "lat": 12.6082,
+      "lon": 124.05783,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00737578LZ",
+      "lat": 12.53376,
+      "lon": 124.09279,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00631482LZ",
+      "lat": 12.9775,
+      "lon": 123.79296,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00631483LZ",
+      "lat": 12.97831,
+      "lon": 123.78317,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00640592LZ",
+      "lat": 12.91682,
+      "lon": 123.85774,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00640596LZ",
+      "lat": 12.86757,
+      "lon": 123.78519,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00632978LZ",
+      "lat": 12.90556,
+      "lon": 123.59531,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Construction of Drainage Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00640593LZ",
+      "lat": 12.98149,
+      "lon": 123.6173,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00620325LZ",
+      "lat": 12.98785,
+      "lon": 123.48367,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00737582LZ",
+      "lat": 12.90939,
+      "lon": 123.5935,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Rehabilitation / Major Repair of Flood Control Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00740687LZ",
+      "lat": 13.01135,
+      "lon": 123.59338,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00640600LZ",
+      "lat": 12.82051,
+      "lon": 123.81884,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00742486LZ",
+      "lat": 12.82308,
+      "lon": 123.83702,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00742489LZ",
+      "lat": 12.84111,
+      "lon": 123.8817,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00737579LZ",
+      "lat": 12.84582,
+      "lon": 124.14612,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00737580LZ",
+      "lat": 12.81738,
+      "lon": 124.14706,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00726317LZ",
+      "lat": 12.74556,
+      "lon": 124.13757,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00839680LZ",
+      "lat": 12.766,
+      "lon": 124.1366,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00525680LZ",
+      "lat": 13.20694,
+      "lon": 123.74761,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00538312LZ",
+      "lat": 13.34806,
+      "lon": 123.73556,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Rehabilitation / Major Repair of Flood Control Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00538313LZ",
+      "lat": 13.29817,
+      "lon": 123.75395,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Rehabilitation / Major Repair of Flood Control Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00538314LZ",
+      "lat": 13.37937,
+      "lon": 123.67464,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Rehabilitation / Major Repair of Slope Protection Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00538315LZ",
+      "lat": 13.3837,
+      "lon": 123.70178,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Rehabilitation / Major Repair of Slope Protection Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00538316LZ",
+      "lat": 13.37583,
+      "lon": 123.68968,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Rehabilitation / Major Repair of Flood Control Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00538317LZ",
+      "lat": 13.34083,
+      "lon": 123.71222,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Rehabilitation / Major Repair of Flood Control Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00561583LZ",
+      "lat": 13.34201,
+      "lon": 123.65734,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00561193LZ",
+      "lat": 13.26452,
+      "lon": 123.83762,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00631361LZ",
+      "lat": 13.24526,
+      "lon": 123.51289,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00631373LZ",
+      "lat": 13.04709,
+      "lon": 123.44494,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Rehabilitation / Major Repair of Flood Control Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00631363LZ",
+      "lat": 13.2551,
+      "lon": 123.37847,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00631372LZ",
+      "lat": 13.29366,
+      "lon": 123.39879,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Rehabilitation / Major Repair of Flood Control Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00742202LZ",
+      "lat": 13.29382,
+      "lon": 123.39883,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00742201LZ",
+      "lat": 13.28819,
+      "lon": 123.41693,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Rehabilitation / Major Repair of Flood Control Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00640568LZ",
+      "lat": 13.35454,
+      "lon": 123.73193,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Rehabilitation / Major Repair of Flood Control Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00640569LZ",
+      "lat": 13.2156,
+      "lon": 123.42549,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00737555LZ",
+      "lat": 13.36539,
+      "lon": 123.73451,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00727203LZ",
+      "lat": 13.34803,
+      "lon": 123.70047,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00727206LZ",
+      "lat": 13.36025,
+      "lon": 123.73279,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Rehabilitation / Major Repair of Drainage Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00740499LZ",
+      "lat": 13.33927,
+      "lon": 123.74063,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00727209LZ",
+      "lat": 13.35953,
+      "lon": 123.73651,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00727210LZ",
+      "lat": 13.21303,
+      "lon": 123.44661,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00632945LZ",
+      "lat": 13.26811,
+      "lon": 123.79888,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Rehabilitation / Major Repair of Flood Control Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00631329LZ",
+      "lat": 13.27918,
+      "lon": 123.79625,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Construction of Slope Protection Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00737554LZ",
+      "lat": 13.28873,
+      "lon": 123.79482,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00727207LZ",
+      "lat": 13.28346,
+      "lon": 123.79657,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00740498LZ",
+      "lat": 13.30672,
+      "lon": 123.77442,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00631334LZ",
+      "lat": 13.28744,
+      "lon": 123.73844,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Rehabilitation / Major Repair of Flood Control Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00631324LZ",
+      "lat": 13.19437,
+      "lon": 123.44256,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Construction of Drainage Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00631325LZ",
+      "lat": 13.28868,
+      "lon": 123.73933,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00631333LZ",
+      "lat": 13.30987,
+      "lon": 123.76127,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Rehabilitation / Major Repair of Flood Control Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00727204LZ",
+      "lat": 13.32138,
+      "lon": 123.73555,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00823643LZ",
+      "lat": 13.32195,
+      "lon": 123.73166,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00640570LZ",
+      "lat": 13.21329,
+      "lon": 123.39548,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00631338LZ",
+      "lat": 13.34034,
+      "lon": 123.65861,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Rehabilitation / Major Repair of Flood Control Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00740656LZ",
+      "lat": 13.22,
+      "lon": 123.40385,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00740471LZ",
+      "lat": 13.36224,
+      "lon": 123.46562,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00740469LZ",
+      "lat": 13.32804,
+      "lon": 123.5139,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00740679LZ",
+      "lat": 13.32226,
+      "lon": 123.52538,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00631381LZ",
+      "lat": 13.19406,
+      "lon": 123.61482,
+      "region": "Region V",
+      "province": "Albay",
+      "type": "Rehabilitation / Major Repair of Flood Control Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00631447LZ",
+      "lat": 13.75651,
+      "lon": 124.14895,
+      "region": "Region V",
+      "province": "Catanduanes",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00631484LZ",
+      "lat": 12.98569,
+      "lon": 124.00507,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00620758LZ",
+      "lat": 12.9867,
+      "lon": 123.96079,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00631485LZ",
+      "lat": 12.97851,
+      "lon": 123.90386,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Rehabilitation / Major Repair of Flood Control Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00632977LZ",
+      "lat": 13.04608,
+      "lon": 124.02674,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Construction of Drainage Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00726320LZ",
+      "lat": 12.9926,
+      "lon": 123.89779,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00737581LZ",
+      "lat": 13.04081,
+      "lon": 124.10646,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00742490LZ",
+      "lat": 13.03675,
+      "lon": 124.03565,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00742491LZ",
+      "lat": 12.98497,
+      "lon": 124.00362,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00742492LZ",
+      "lat": 12.97763,
+      "lon": 123.90937,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00846128LZ",
+      "lat": 13.03713,
+      "lon": 124.10592,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00846131LZ",
+      "lat": 12.98517,
+      "lon": 124.00297,
+      "region": "Region V",
+      "province": "Sorsogon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00442501VS",
+      "lat": 10.705,
+      "lon": 122.568,
+      "region": "Region VI",
+      "province": "Iloilo",
+      "type": "Construction of Revetment",
+      "reason": "MYCA"
+    },
+    {
+      "ProjectId": "P00420350VS",
+      "lat": 10.808,
+      "lon": 121.988,
+      "region": "Region VI",
+      "province": "Antique",
+      "type": "Construction of Revetment",
+      "reason": "MYCA"
+    },
+    {
+      "ProjectId": "P00420351VS",
+      "lat": 11.011,
+      "lon": 122.05,
+      "region": "Region VI",
+      "province": "Antique",
+      "type": "Construction of Revetment",
+      "reason": "MYCA"
+    },
+    {
+      "ProjectId": "P00320211VS",
+      "lat": 11.27882,
+      "lon": 125.06679,
+      "region": "Region VIII",
+      "province": "Samar",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "MYCA"
+    },
+    {
+      "ProjectId": "P00320211VS",
+      "lat": 11.27882,
+      "lon": 125.06679,
+      "region": "Region VIII",
+      "province": "Samar",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "MYCA"
+    },
+    {
+      "ProjectId": "P00420371VS",
+      "lat": 11.12086,
+      "lon": 125.01585,
+      "region": "Region VIII",
+      "province": "Leyte",
+      "type": "Construction of Dike",
+      "reason": "MYCA"
+    },
+    {
+      "ProjectId": "P00420374VS",
+      "lat": 11.11326,
+      "lon": 125.01911,
+      "region": "Region VIII",
+      "province": "Leyte",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00549882VS",
+      "lat": 11.29152,
+      "lon": 124.95608,
+      "region": "Region VIII",
+      "province": "Leyte",
+      "type": "Construction of Slope Protection Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00721801VS",
+      "lat": 12.49288,
+      "lon": 124.64987,
+      "region": "Region VIII",
+      "province": "Northern Samar",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00522299MN",
+      "lat": 7.74634,
+      "lon": 124.74069,
+      "region": "Region X",
+      "province": "Bukidnon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00522301MN",
+      "lat": 7.74792,
+      "lon": 124.74426,
+      "region": "Region X",
+      "province": "Bukidnon",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00420007MN",
+      "lat": 7.05376,
+      "lon": 125.60627,
+      "region": "Region XI",
+      "province": "Davao City",
+      "type": "Construction of Revetment",
+      "reason": "MYCA"
+    },
+    {
+      "ProjectId": "P00444643MN",
+      "lat": 7.06086,
+      "lon": 125.60556,
+      "region": "Region XI",
+      "province": "Davao City",
+      "type": "Construction of Revetment",
+      "reason": "MYCA"
+    },
+    {
+      "ProjectId": "P00420010MN",
+      "lat": 7.0608,
+      "lon": 125.56677,
+      "region": "Region XI",
+      "province": "Davao City",
+      "type": "Construction of Revetment",
+      "reason": "MYCA"
+    },
+    {
+      "ProjectId": "P00444646MN",
+      "lat": 7.06915,
+      "lon": 125.59723,
+      "region": "Region XI",
+      "province": "Davao City",
+      "type": "Construction of Revetment",
+      "reason": "MYCA"
+    },
+    {
+      "ProjectId": "P00420017MN",
+      "lat": 7.06501,
+      "lon": 125.60138,
+      "region": "Region XI",
+      "province": "Davao City",
+      "type": "Construction of Revetment",
+      "reason": "MYCA"
+    },
+    {
+      "ProjectId": "P00420021MN",
+      "lat": 7.06501,
+      "lon": 125.60138,
+      "region": "Region XI",
+      "province": "Davao City",
+      "type": "Construction of Revetment",
+      "reason": "MYCA"
+    },
+    {
+      "ProjectId": "P00444616MN",
+      "lat": 7.06974,
+      "lon": 125.59657,
+      "region": "Region XI",
+      "province": "Davao City",
+      "type": "Construction of Revetment",
+      "reason": "MYCA"
+    },
+    {
+      "ProjectId": "P00444617MN",
+      "lat": 7.0707,
+      "lon": 125.59651,
+      "region": "Region XI",
+      "province": "Davao City",
+      "type": "Construction of Revetment",
+      "reason": "MYCA"
+    },
+    {
+      "ProjectId": "P00444620MN",
+      "lat": 7.06027,
+      "lon": 125.56744,
+      "region": "Region XI",
+      "province": "Davao City",
+      "type": "Construction of Revetment",
+      "reason": "MYCA"
+    },
+    {
+      "ProjectId": "P00444621MN",
+      "lat": 7.06006,
+      "lon": 125.56864,
+      "region": "Region XI",
+      "province": "Davao City",
+      "type": "Construction of Revetment",
+      "reason": "MYCA"
+    },
+    {
+      "ProjectId": "P00420401MN",
+      "lat": 7.26229,
+      "lon": 125.57102,
+      "region": "Region XI",
+      "province": "Davao City",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "MYCA"
+    },
+    {
+      "ProjectId": "P00420399MN",
+      "lat": 7.12627,
+      "lon": 125.63845,
+      "region": "Region XI",
+      "province": "Davao City",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "MYCA"
+    },
+    {
+      "ProjectId": "P00444687MN",
+      "lat": 6.6639,
+      "lon": 124.81298,
+      "region": "Region XII",
+      "province": "Maguindanao del Sur",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "MYCA"
+    },
+    {
+      "ProjectId": "P00444655MN",
+      "lat": 6.69234,
+      "lon": 124.84118,
+      "region": "Region XII",
+      "province": "Maguindanao del Sur",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "MYCA"
+    },
+    {
+      "ProjectId": "P00630625MN",
+      "lat": 6.45056,
+      "lon": 124.88806,
+      "region": "Region XII",
+      "province": "South Cotabato",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00630614MN",
+      "lat": 6.50361,
+      "lon": 124.84611,
+      "region": "Region XII",
+      "province": "South Cotabato",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00721621MN",
+      "lat": 6.48955,
+      "lon": 124.86387,
+      "region": "Region XII",
+      "province": "South Cotabato",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00732169MN",
+      "lat": 6.44536,
+      "lon": 124.89175,
+      "region": "Region XII",
+      "province": "South Cotabato",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00734378MN",
+      "lat": 6.52338,
+      "lon": 124.85465,
+      "region": "Region XII",
+      "province": "South Cotabato",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00734377MN",
+      "lat": 6.46857,
+      "lon": 124.74397,
+      "region": "Region XII",
+      "province": "South Cotabato",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00732168MN",
+      "lat": 6.55074,
+      "lon": 124.68373,
+      "region": "Region XII",
+      "province": "South Cotabato",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    },
+    {
+      "ProjectId": "P00734380MN",
+      "lat": 6.39197,
+      "lon": 124.69709,
+      "region": "Region XII",
+      "province": "South Cotabato",
+      "type": "Construction of Flood Mitigation Structure",
+      "reason": "Clustered"
+    }
+  ]
+}
