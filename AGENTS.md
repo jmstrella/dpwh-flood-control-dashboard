@@ -45,7 +45,7 @@ Nothing else counts as a source. Not your memory, not "typical" values, not what
 - **Static site, no build step.** Plain HTML, CSS, and JavaScript (ES modules are fine). Web root is `docs/`.
 - Allowed libraries (pinned, loaded from jsDelivr, nothing else without asking me): Leaflet 1.9.4, Leaflet.markercluster 1.5.3, Chart.js 4.4.1. MapLibre GL JS is allowed only after the map evaluation in the map redesign prompt and my approval.
 - All paths **relative** (`assets/app.js`, never `/assets/app.js`), because the site may be served from a sub-path on GitHub Pages.
-- No external images. The only external requests allowed besides the pinned libraries: Google Fonts (Source Serif 4 and Public Sans, with real fallback stacks) and map tiles from CARTO (Positron for light, Dark Matter for dark) with the required attribution "© OpenStreetMap contributors © CARTO".
+- No external images. The only external requests allowed besides the pinned libraries: Google Fonts (Poppins, weights 400, 500, and 600 only, with a real fallback stack) and map tiles from CARTO (Positron for light, Dark Matter for dark) with the required attribution "© OpenStreetMap contributors © CARTO".
 - No localStorage dependence for anything important (theme preference is OK, wrapped in try/catch).
 - Light and dark mode, responsive down to 360 px width, keyboard accessible, `alt` text on every image, no text smaller than 14 px.
 - Data processing lives in `scripts/build_data.py` (summaries) and `scripts/build_flags.py` (Isolation Forest scoring, Python + scikit-learn). **Scoring is offline.** The browser only reads JSON and applies the sensitivity threshold. Never fit or score a model in the browser.
@@ -55,11 +55,11 @@ Nothing else counts as a source. Not your memory, not "typical" values, not what
  
 **Concept:** a working dashboard in the calm, editorial look of a civic data-journalism piece or survey sheet. It is NOT a SaaS landing page. One memorable element: the **flood-gauge sensitivity control**, a vertical ruler (1% to 3%) whose blue "water level" rises and falls as you set how many projects per type are flagged. The gauge is the real control, so its visual structure carries information.
  
-**Layout (desktop):** the map is the product. The #dashboard section is a full-viewport map under a slim header. The sensitivity gauge and filters float in a compact panel on the left, the project detail panel floats on the right when a project is selected, and the flagged list lives in a drawer. After the dashboard, a single reading column holds the sanity check, contractors, method, EDA findings, figures, references. On mobile the panels become bottom sheets.
+**Layout (desktop):** the map is the product. A floating pill navigation sits at the top center over the page (public destinations: Map, Findings, Method, About, plus the theme toggle; all research content stays reachable inside them, with technical detail in collapsed `<details>`). The #dashboard section is a full-viewport map. The sensitivity control and filters float in a compact, collapsible panel on the left (extra filters collapsed under "More filters"), the project detail panel floats on the right when a project is selected, the legend is a collapsed chip, and the flagged list lives in a drawer. Floating panels never overlap each other or the nav. After the map, a single reading column holds Findings, Method, and About. On mobile the panels become bottom sheets and the nav stays one compact row.
  
 **Palette (named):** Ink `#13222C` (text) · Paper `#F4F6F6` (background) · Plate `#FFFFFF` (behind paper figures) · Water `#2b6cb0` (gauge, links, unflagged projects) · Teal `#2c7a7b` · Under-bid `#c05621` · Flag `#c53030` (flagged projects only) · Neutral `#a0aec0` (borders, secondary text, not-scored rings). Selected project = Ink `#13222C` ring. Not scored (157 excluded) = hollow gray ring. Low-confidence pooled type = dashed ring. Dark mode: deep navy `#0E1A22` background, `#14232E` surfaces, same data colors lightened only as needed for contrast.
  
-**Type:** headings in Source Serif 4 (600), body and UI in Public Sans, numbers with `font-variant-numeric: tabular-nums`. Sentence case everywhere. Body line length at most about 68 characters.
+**Type:** Poppins everywhere (navigation, headings, body, labels, buttons, panels, popups, chart text). Weights 400, 500, 600 only. Scale: body 15px, supporting text 14px (never below 14px), panel titles 15px, section titles 22px, page title at most 28px. Sentence case. Line length about 60 characters. Right-align numeric columns.
  
 **Structure:** controls sit on the page under thin rules, tables are plain (thin rules, right-aligned numerals), charts have a plain caption. **Soft corners: 12px on floating map panels, 8px on inputs, buttons, and other containers. One subtle shadow level on floating map overlays only (filters, detail, controls). No other shadows, no gradients, no glass blur, no glow, no emoji, no decorative icons (functional icons only).**
  
@@ -71,11 +71,11 @@ Nothing else counts as a source. Not your memory, not "typical" values, not what
 - Meta strings joined with middle dots (A · B · C); "WORD — fragment" labels; "→" added to links and buttons
 - Fade/slide-up on every section; hover-lift on cards
 - Warm cream + terracotta; near-black + neon accent; purple/blue gradient washes
-- Inter, Roboto, Poppins, or any font not listed above
+- Any font other than Poppins, and any weight above 600
 - Marketing copy: "Unlock insights", "Dive in", "Explore the data", "Powerful", "Seamless"
 - Red used for anything except flags (red must keep its meaning)
  
-**Motion:** only responses to a person's action: the gauge level moving, the map flying to a selected project, the detail panel opening. No scroll-triggered or page-load effects. Respect `prefers-reduced-motion`.
+**Motion:** only responses to a person's action: smooth scrolling to a clicked section, the gauge level moving, the map flying to a selected project, the detail panel opening. No scroll-triggered or page-load effects. Respect `prefers-reduced-motion`.
  
 **Copy:** plain and specific. Headings say what the section shows ("Flagged projects at 2.4% per type"), not slogans. Buttons say what happens ("Export flagged list"). All facts still come from the paper or the generated JSON (Section 2 rules apply to copy too).
  
