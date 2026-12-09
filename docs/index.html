@@ -174,9 +174,138 @@
     </section>
 
     <div class="reading-column">
-      <section id="sanity"></section>
-      <section id="contractors"></section>
-      <section id="method"></section>
+      <section id="sanity" class="report-section" aria-labelledby="sanity-title">
+        <h2 id="sanity-title">Do the flags make sense?</h2>
+        <p>
+          Without labeled irregular cases, flags are checked against regional and project-type baselines. Regions V and IX are expected to be over-represented given their extreme-variance rates in the EDA, and the evaluation should verify that flags are not simply a proxy for region.
+        </p>
+
+        <h3>Flag rate by region vs. share of all projects (at <span id="sanity-t-region" class="num">2.4</span>% per type)</h3>
+        <div class="chart-wrap chart-wrap-tall">
+          <canvas id="sanity-region-chart" aria-label="Grouped bar chart comparing each region's flag rate with its share of all 9,698 projects"></canvas>
+        </div>
+        <p id="sanity-region-caption" class="chart-caption">
+          Each region's percentage of projects flagged at the current threshold compared with its share of all 9,698 scored projects.
+        </p>
+        <details id="sanity-region-details" class="table-details">
+          <summary>View regional data table</summary>
+          <div id="sanity-region-table" class="table-scroll"></div>
+        </details>
+
+        <h3>Flags by project type (at <span id="sanity-t-type" class="num">2.4</span>% per type)</h3>
+        <div class="chart-wrap chart-wrap-med">
+          <canvas id="sanity-type-chart" aria-label="Bar chart of flag rate by project type stratum"></canvas>
+        </div>
+        <p class="chart-caption">
+          Flags are ranked within each type, so every type gets about the same flag rate by design. This chart shows the design, not a finding.
+        </p>
+        <details id="sanity-type-details" class="table-details">
+          <summary>View project-type data table</summary>
+          <div id="sanity-type-table" class="table-scroll"></div>
+        </details>
+
+        <h3>Overlap with the paper's extreme-variance definition at 2.4%</h3>
+        <div id="sanity-overlap"></div>
+
+        <p class="sanity-statement">
+          There are no ground-truth labels, so accuracy, precision, and recall cannot be computed.
+        </p>
+        <p class="todo-notice">
+          [[TODO: team comparison of top flags with publicly reported cases]]
+        </p>
+      </section>
+
+      <section id="contractors" class="report-section" aria-labelledby="contractors-title">
+        <h2 id="contractors-title">Contractor ranking, post hoc</h2>
+        <div id="contractors-body">
+          <p class="placeholder-note">Loading contractor summary…</p>
+        </div>
+      </section>
+
+      <section id="method" class="report-section" aria-labelledby="method-title">
+        <h2 id="method-title">How the flags are made</h2>
+
+        <h3>Cleaning summary</h3>
+        <p>
+          The raw DPWH dataset (<span class="num">9,855</span> rows, <span class="num">22</span> columns) yields an analysis table of <span class="num">9,698</span> rows and <span class="num">25</span> columns (<span class="num">22</span> raw fields plus <code>CostVariance</code>, <code>CostVariancePct</code>, and <code>ProjectDurationDays</code>). A total of <span class="num">157</span> rows (<span class="num">1.6%</span>) have no project-level ABC — <span class="num">129</span> labeled <code>Clustered with Contract ID …</code> and <span class="num">28</span> labeled <code>MYCA with Project ID …</code> — and are excluded from cost-variance scoring while remaining toggleable on the map as "No ABC available." In the raw file, <span class="num">666</span> missing <code>Municipality</code> values (<span class="num">6.8%</span>) were filled with <code>"Unknown"</code> (<span class="num">621</span> remain in the analysis table), and zero duplicate <code>ProjectId</code> or <code>ContractId</code> rows remain after exclusion.
+        </p>
+
+        <h3>Feature selection</h3>
+        <div class="table-scroll">
+          <table class="plain-table">
+            <thead>
+              <tr>
+                <th scope="col">Role</th>
+                <th scope="col">Fields</th>
+                <th scope="col">Reason (paper Section 8.1)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Core modeling features</td>
+                <td><code>cost_ratio</code> (<code>ContractCost / ABC</code>), <code>log_cost</code>, <code>log_duration</code>, <code>cpd_rel</code> (cost per day / type median)</td>
+                <td>Scale-free ratios and logs address skew and the roughly fivefold cost-per-day gap across project types.</td>
+              </tr>
+              <tr>
+                <td>Context / filter only</td>
+                <td><code>Region</code>, <code>Province</code>, <code>Municipality</code>, <code>MainIsland</code>, coordinates</td>
+                <td>Used for map filters and geographic context; never passed as model inputs.</td>
+              </tr>
+              <tr>
+                <td>Use with care (left off)</td>
+                <td><code>ContractorCount</code>, <code>FundingYear</code></td>
+                <td>Count correlates with cost (Spearman ρ = <span class="num">0.26</span>); year is confounded by right-censoring and thin early cohorts.</td>
+              </tr>
+              <tr>
+                <td>Dropped from model</td>
+                <td><code>ProjectId</code>, <code>ContractId</code>, <code>ProjectName</code>, <code>LegislativeDistrict</code>, provincial capital fields, <code>CostVariance</code> (₱)</td>
+                <td>Identifiers, free text, geographic duplicates, or scale-dependent peso variance.</td>
+              </tr>
+              <tr>
+                <td>Not used as a feature</td>
+                <td><code>Contractor</code></td>
+                <td><span class="num">48%</span> of contractor strings have a single project; standardized post hoc for descriptive ranking only.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Strata and model settings</h3>
+        <div id="method-model-info">
+          <p class="placeholder-note">Loading model metadata…</p>
+        </div>
+
+        <h3>Sensitivity threshold and flag explanations</h3>
+        <p>
+          Each project is scored within its stratum and assigned <code>scorePctInType</code> (<span class="num">0</span> to <span class="num">100</span>, <span class="num">1</span> decimal; higher means more unusual within that stratum; the score is not a probability). Adjusting the flood-gauge sensitivity <code>t</code> between <span class="num">1.0%</span> and <span class="num">3.0%</span> (default <span class="num">2.4%</span>, matching the paper's extreme-variance share) flags projects where <code>scorePctInType &gt;= 100 - t</code>. Flag explanations are built from fixed templates using within-stratum percentile ranks for cost ratio, duration, and contract cost, plus cost per day as a multiple of the type median. SHAP values are not used.
+        </p>
+
+        <h3>Standard-ABC rule</h3>
+        <p>
+          Approved budgets are heavily standardized: exactly <span class="num">₱49,000,000</span> for <span class="num">797</span> projects and <span class="num">₱96,500,000</span> for <span class="num">678</span> projects, with about <span class="num">19%</span> of all ABCs between <span class="num">₱48M</span> and <span class="num">₱50M</span>. Projects whose ABC equals exactly <span class="num">₱49,000,000</span> or <span class="num">₱96,500,000</span> carry the <code>standard ABC</code> tag so bid discounts are read relative to a standard ceiling rather than a custom engineering estimate.
+        </p>
+
+        <h3>Limitations (paper Section 9)</h3>
+        <ul>
+          <li>Completed projects only: conclusions cannot be drawn about unfinished or ghost projects.</li>
+          <li>No physical scope data (length, area, volume) and no ground-truth labels: "unusual" means statistically unusual only, not irregular or improper.</li>
+          <li><span class="num">157</span> clustered and MYCA projects (<span class="num">1.6%</span>) lack a project-level ABC and are excluded from scoring.</li>
+          <li>Cleaning rules were reconstructed from a published derivative (aquiazores, 2026) and verified against the raw file.</li>
+          <li>Contractor names are not entity-resolved; concentration and ranking counts are approximate.</li>
+          <li>Year and duration trends are affected by right-censoring and small cohorts (<span class="num">2018–2020</span>, <span class="num">2025</span>).</li>
+          <li>Statistical significance is inflated by sample size; effect sizes are small relative to within-group spread.</li>
+          <li>Descriptive differences between regions or contractors are not evidence of misconduct.</li>
+        </ul>
+
+        <h3>What this dashboard is not</h3>
+        <ul>
+          <li>Not an investigation, audit, or finding of wrongdoing, fraud, or corruption.</li>
+          <li>Not a supervised classifier: no ground-truth labels exist, so accuracy, precision, and recall cannot be computed.</li>
+          <li>Not a complete register of ongoing or unfinished flood-control works.</li>
+          <li>Not directly comparable to press claims about "15 contractors / ₱100B" (different ranking basis, scope, and un-resolved contractor names).</li>
+        </ul>
+      </section>
+
       <section id="eda"></section>
       <section id="figures"></section>
       <section id="references"></section>
@@ -205,6 +334,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script type="module" src="assets/config.js"></script>
   <script type="module" src="assets/state.js"></script>
   <script type="module" src="assets/app.js"></script>

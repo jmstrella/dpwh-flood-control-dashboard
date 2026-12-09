@@ -44,6 +44,26 @@ const mapState = {
   showExcluded: false,
 };
 
+const sanityState = {
+  regionChart: null,
+  typeChart: null,
+  lastKey: "",
+  overlapRendered: false,
+};
+
+const contractorState = {
+  minProjects: 10,
+  sortKey: "sharePct",
+  sortDir: "desc",
+  page: 1,
+  shellBuilt: false,
+  lastKey: "",
+};
+
+const methodState = {
+  rendered: false,
+};
+
 function getSystemDark() {
   return (
     typeof window.matchMedia === "function" &&
@@ -77,6 +97,11 @@ function applyTheme(theme) {
     btn.textContent = isDark ? "Light mode" : "Dark mode";
   }
   updateMapTheme();
+  const snap = getSnapshot();
+  if (snap.loaded) {
+    sanityState.lastKey = "";
+    renderSanity(snap);
+  }
 }
 
 function setupThemeToggle() {
@@ -942,6 +967,652 @@ function renderMap(snapshot) {
   renderMapSelection(snapshot, true);
 }
 
+function chartThemeColors(theme) {
+  if (theme === "dark") {
+    return {
+      ink: "#E8EEF1",
+      muted: "#A9BAC4",
+      grid: "#243847",
+      flag: "#F56565",
+      water: "#63B3ED",
+    };
+  }
+  return {
+    ink: "#13222C",
+    muted: "#43535E",
+    grid: "#CBD5DC",
+    flag: "#c53030",
+    water: "#2b6cb0",
+  };
+}
+
+function computeSanityBreakdowns(snapshot) {
+  const all = snapshot.allProjects || [];
+  const total = all.length || 1;
+  const cutoff = snapshot.cutoff;
+
+  const regionMap = new Map();
+  const stratumMap = new Map();
+
+  for (const p of all) {
+    const isFlag = p.scorePctInType >= cutoff;
+
+    let reg = regionMap.get(p.region);
+    if (!reg) {
+      reg = { region: p.region, n: 0, flagged: 0 };
+      regionMap.set(p.region, reg);
+    }
+    reg.n += 1;
+    if (isFlag) reg.flagged += 1;
+
+    const stratumName = p.lowConfidence ? "Other (10 minor types)" : p.type;
+    let st = stratumMap.get(stratumName);
+    if (!st) {
+      st = { type: stratumName, n: 0, flagged: 0, lowConfidence: p.lowConfidence };
+      stratumMap.set(stratumName, st);
+    }
+    st.n += 1;
+    if (isFlag) st.flagged += 1;
+  }
+
+  let totalFlagged = 0;
+  for (const r of regionMap.values()) totalFlagged += r.flagged;
+
+  const byRegion = Array.from(regionMap.values()).map((r) => ({
+    region: r.region,
+    n: r.n,
+    flagged: r.flagged,
+    flagRatePct: (r.flagged / r.n) * 100,
+    shareOfProjectsPct: (r.n / total) * 100,
+    shareOfFlagsPct: totalFlagged ? (r.flagged / totalFlagged) * 100 : 0,
+  }));
+  byRegion.sort((a, b) => b.flagRatePct - a.flagRatePct || b.n - a.n);
+
+  const byType = Array.from(stratumMap.values()).map((s) => ({
+    type: s.type,
+    n: s.n,
+    flagged: s.flagged,
+    lowConfidence: s.lowConfidence,
+    flagRatePct: (s.flagged / s.n) * 100,
+    shareOfProjectsPct: (s.n / total) * 100,
+    shareOfFlagsPct: totalFlagged ? (s.flagged / totalFlagged) * 100 : 0,
+  }));
+  byType.sort((a, b) => Number(a.lowConfidence) - Number(b.lowConfidence) || b.n - a.n);
+
+  return { total, totalFlagged, byRegion, byType };
+}
+
+function renderSanityOverlap(snapshot) {
+  if (sanityState.overlapRendered) return;
+  const host = document.getElementById("sanity-overlap");
+  const overlap = snapshot.summary?.flags?.extremeOverlapAt2_4;
+  if (!host || !overlap) return;
+
+  host.innerHTML = "";
+  const tableWrap = document.createElement("div");
+  tableWrap.className = "table-scroll";
+  const table = document.createElement("table");
+  table.className = "plain-table";
+  table.innerHTML = `
+    <thead>
+      <tr>
+        <th scope="col">Group at 2.4% sensitivity</th>
+        <th scope="col" class="is-num">Projects</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Flagged by Isolation Forest and extreme cost variance (&lt; −10% or &gt; +5%)</td>
+        <td class="is-num">${overlap.flaggedAndExtreme.toLocaleString("en-US")}</td>
+      </tr>
+      <tr>
+        <td>Flagged at 2.4% only (unusual cost, duration, or cost per day within type)</td>
+        <td class="is-num">${overlap.flaggedOnly.toLocaleString("en-US")}</td>
+      </tr>
+      <tr>
+        <td>Extreme cost variance only (not in top 2.4% within-type score)</td>
+        <td class="is-num">${overlap.extremeOnly.toLocaleString("en-US")}</td>
+      </tr>
+      <tr>
+        <td>Total extreme-variance projects in paper / total flagged at 2.4%</td>
+        <td class="is-num">${overlap.extremeTotal.toLocaleString("en-US")} / ${overlap.flaggedTotal.toLocaleString("en-US")}</td>
+      </tr>
+    </tbody>
+  `;
+  tableWrap.appendChild(table);
+  host.appendChild(tableWrap);
+  sanityState.overlapRendered = true;
+}
+
+function buildPlainTable(headers, rows) {
+  const table = document.createElement("table");
+  table.className = "plain-table";
+  const thead = document.createElement("thead");
+  const hr = document.createElement("tr");
+  for (const h of headers) {
+    const th = document.createElement("th");
+    th.scope = "col";
+    if (h.numeric) th.className = "is-num";
+    th.textContent = h.label;
+    hr.appendChild(th);
+  }
+  thead.appendChild(hr);
+  table.appendChild(thead);
+
+  const tbody = document.createElement("tbody");
+  for (const r of rows) {
+    const tr = document.createElement("tr");
+    for (let i = 0; i < headers.length; i++) {
+      const td = document.createElement("td");
+      if (headers[i].numeric) td.className = "is-num";
+      td.textContent = String(r[i]);
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  }
+  table.appendChild(tbody);
+  return table;
+}
+
+function renderSanity(snapshot) {
+  if (!snapshot.loaded) return;
+  renderSanityOverlap(snapshot);
+
+  const theme = activeTheme();
+  const key = `${theme}|${snapshot.sensitivity}`;
+  if (key === sanityState.lastKey) return;
+  sanityState.lastKey = key;
+
+  const tText = snapshot.sensitivity.toFixed(1);
+  const tRegEl = document.getElementById("sanity-t-region");
+  const tTypeEl = document.getElementById("sanity-t-type");
+  if (tRegEl) tRegEl.textContent = tText;
+  if (tTypeEl) tTypeEl.textContent = tText;
+
+  const { byRegion, byType } = computeSanityBreakdowns(snapshot);
+
+  const regTableEl = document.getElementById("sanity-region-table");
+  if (regTableEl) {
+    regTableEl.innerHTML = "";
+    regTableEl.appendChild(
+      buildPlainTable(
+        [
+          { label: "Region", numeric: false },
+          { label: "Projects", numeric: true },
+          { label: "Share of projects", numeric: true },
+          { label: `Flagged at ${tText}%`, numeric: true },
+          { label: "Flag rate", numeric: true },
+          { label: "Share of flags", numeric: true },
+        ],
+        byRegion.map((r) => [
+          r.region,
+          r.n.toLocaleString("en-US"),
+          `${r.shareOfProjectsPct.toFixed(1)}%`,
+          r.flagged.toLocaleString("en-US"),
+          `${r.flagRatePct.toFixed(2)}%`,
+          `${r.shareOfFlagsPct.toFixed(1)}%`,
+        ])
+      )
+    );
+  }
+
+  const typeTableEl = document.getElementById("sanity-type-table");
+  if (typeTableEl) {
+    typeTableEl.innerHTML = "";
+    typeTableEl.appendChild(
+      buildPlainTable(
+        [
+          { label: "Project type stratum", numeric: false },
+          { label: "Projects", numeric: true },
+          { label: `Flagged at ${tText}%`, numeric: true },
+          { label: "Flag rate", numeric: true },
+          { label: "Share of flags", numeric: true },
+        ],
+        byType.map((s) => [
+          s.type,
+          s.n.toLocaleString("en-US"),
+          s.flagged.toLocaleString("en-US"),
+          `${s.flagRatePct.toFixed(2)}%`,
+          `${s.shareOfFlagsPct.toFixed(1)}%`,
+        ])
+      )
+    );
+  }
+
+  const regCanvas = document.getElementById("sanity-region-chart");
+  const typeCanvas = document.getElementById("sanity-type-chart");
+  if (typeof Chart === "undefined") {
+    const regDetails = document.getElementById("sanity-region-details");
+    const typeDetails = document.getElementById("sanity-type-details");
+    if (regDetails) regDetails.open = true;
+    if (typeDetails) typeDetails.open = true;
+    return;
+  }
+
+  Chart.defaults.font.family = '"Public Sans", system-ui, -apple-system, sans-serif';
+  Chart.defaults.font.size = 14;
+  const colors = chartThemeColors(theme);
+
+  const regLabels = byRegion.map((r) =>
+    r.region.replace("National Capital Region", "NCR").replace("Cordillera Administrative Region", "CAR")
+  );
+  const regFlagData = byRegion.map((r) => Number(r.flagRatePct.toFixed(2)));
+  const regShareData = byRegion.map((r) => Number(r.shareOfProjectsPct.toFixed(2)));
+
+  if (regCanvas) {
+    if (!sanityState.regionChart) {
+      sanityState.regionChart = new Chart(regCanvas, {
+        type: "bar",
+        data: {
+          labels: regLabels,
+          datasets: [
+            {
+              label: `Flag rate in region (%)`,
+              data: regFlagData,
+              backgroundColor: colors.flag,
+            },
+            {
+              label: "Share of all projects (%)",
+              data: regShareData,
+              backgroundColor: colors.water,
+            },
+          ],
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: {
+            legend: {
+              position: "top",
+              labels: { color: colors.ink, font: { size: 14 }, boxWidth: 14 },
+            },
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              ticks: { color: colors.muted, font: { size: 14 }, callback: (v) => `${v}%` },
+              grid: { color: colors.grid },
+            },
+            y: {
+              ticks: { color: colors.ink, font: { size: 14 } },
+              grid: { display: false },
+            },
+          },
+        },
+      });
+    } else {
+      const ch = sanityState.regionChart;
+      ch.data.labels = regLabels;
+      ch.data.datasets[0].data = regFlagData;
+      ch.data.datasets[0].backgroundColor = colors.flag;
+      ch.data.datasets[1].data = regShareData;
+      ch.data.datasets[1].backgroundColor = colors.water;
+      ch.options.plugins.legend.labels.color = colors.ink;
+      ch.options.scales.x.ticks.color = colors.muted;
+      ch.options.scales.x.grid.color = colors.grid;
+      ch.options.scales.y.ticks.color = colors.ink;
+      ch.update();
+    }
+  }
+
+  const typeLabels = byType.map((s) =>
+    s.type
+      .replace("Construction of ", "")
+      .replace("Rehabilitation / Major Repair of ", "Rehab: ")
+  );
+  const typeFlagData = byType.map((s) => Number(s.flagRatePct.toFixed(2)));
+
+  if (typeCanvas) {
+    if (!sanityState.typeChart) {
+      sanityState.typeChart = new Chart(typeCanvas, {
+        type: "bar",
+        data: {
+          labels: typeLabels,
+          datasets: [
+            {
+              label: `Flag rate at ${tText}% (%)`,
+              data: typeFlagData,
+              backgroundColor: colors.flag,
+            },
+          ],
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: {
+            legend: {
+              position: "top",
+              labels: { color: colors.ink, font: { size: 14 }, boxWidth: 14 },
+            },
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              suggestedMax: 4,
+              ticks: { color: colors.muted, font: { size: 14 }, callback: (v) => `${v}%` },
+              grid: { color: colors.grid },
+            },
+            y: {
+              ticks: { color: colors.ink, font: { size: 14 } },
+              grid: { display: false },
+            },
+          },
+        },
+      });
+    } else {
+      const ch = sanityState.typeChart;
+      ch.data.labels = typeLabels;
+      ch.data.datasets[0].label = `Flag rate at ${tText}% (%)`;
+      ch.data.datasets[0].data = typeFlagData;
+      ch.data.datasets[0].backgroundColor = colors.flag;
+      ch.options.plugins.legend.labels.color = colors.ink;
+      ch.options.scales.x.ticks.color = colors.muted;
+      ch.options.scales.x.grid.color = colors.grid;
+      ch.options.scales.y.ticks.color = colors.ink;
+      ch.update();
+    }
+  }
+}
+
+function buildContractorRows(snapshot) {
+  const map = new Map();
+  const cutoff = snapshot.cutoff;
+  for (const p of snapshot.allProjects || []) {
+    const flagged = p.scorePctInType >= cutoff;
+    for (const name of p.contractor || []) {
+      let row = map.get(name);
+      if (!row) {
+        row = { name, projects: 0, flagged: 0 };
+        map.set(name, row);
+      }
+      row.projects += 1;
+      if (flagged) row.flagged += 1;
+    }
+  }
+  const out = [];
+  for (const r of map.values()) {
+    if (r.projects >= contractorState.minProjects) {
+      out.push({
+        name: r.name,
+        projects: r.projects,
+        flagged: r.flagged,
+        sharePct: (r.flagged / r.projects) * 100,
+      });
+    }
+  }
+  const factor = contractorState.sortDir === "asc" ? 1 : -1;
+  out.sort((a, b) => {
+    const k = contractorState.sortKey;
+    let cmp = 0;
+    if (k === "name") {
+      cmp = a.name.localeCompare(b.name);
+    } else {
+      cmp = a[k] - b[k];
+    }
+    if (cmp !== 0) return cmp * factor;
+    return b.flagged - a.flagged || b.projects - a.projects || a.name.localeCompare(b.name);
+  });
+  return out;
+}
+
+function updateContractorsTable(snapshot) {
+  const wrap = document.getElementById("contractor-table-wrap");
+  const countEl = document.getElementById("contractor-count-line");
+  if (!wrap || !snapshot.loaded) return;
+
+  const key = `${snapshot.sensitivity}|${contractorState.minProjects}`;
+  if (key !== contractorState.lastKey) {
+    contractorState.lastKey = key;
+    contractorState.page = 1;
+  }
+
+  const rows = buildContractorRows(snapshot);
+  const tText = snapshot.sensitivity.toFixed(1);
+  if (countEl) {
+    countEl.textContent = `${rows.length.toLocaleString("en-US")} standardized contractor names with at least ${contractorState.minProjects} projects (at ${tText}% per type).`;
+  }
+
+  wrap.innerHTML = "";
+  if (rows.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "list-empty";
+    empty.textContent = "No standardized contractor names meet that minimum project count.";
+    wrap.appendChild(empty);
+    return;
+  }
+
+  const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  if (contractorState.page > totalPages) contractorState.page = totalPages;
+
+  const cols = [
+    { key: "name", label: "Contractor (standardized)", numeric: false, defaultDir: "asc" },
+    { key: "projects", label: "Projects", numeric: true, defaultDir: "desc" },
+    { key: "flagged", label: `Flagged at ${tText}%`, numeric: true, defaultDir: "desc" },
+    { key: "sharePct", label: "Share flagged", numeric: true, defaultDir: "desc" },
+  ];
+
+  const scroll = document.createElement("div");
+  scroll.className = "table-scroll";
+  const table = document.createElement("table");
+  table.className = "plain-table";
+
+  const thead = document.createElement("thead");
+  const hr = document.createElement("tr");
+  for (const col of cols) {
+    const th = document.createElement("th");
+    th.scope = "col";
+    if (col.numeric) th.className = "is-num";
+    const sorted = contractorState.sortKey === col.key;
+    th.setAttribute(
+      "aria-sort",
+      sorted ? (contractorState.sortDir === "asc" ? "ascending" : "descending") : "none"
+    );
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "sort-btn";
+    const arrow = sorted ? (contractorState.sortDir === "asc" ? " ▲" : " ▼") : "";
+    btn.textContent = `${col.label}${arrow}`;
+    btn.addEventListener("click", () => {
+      if (contractorState.sortKey === col.key) {
+        contractorState.sortDir = contractorState.sortDir === "asc" ? "desc" : "asc";
+      } else {
+        contractorState.sortKey = col.key;
+        contractorState.sortDir = col.defaultDir;
+      }
+      contractorState.page = 1;
+      updateContractorsTable(getSnapshot());
+    });
+    th.appendChild(btn);
+    hr.appendChild(th);
+  }
+  thead.appendChild(hr);
+  table.appendChild(thead);
+
+  const tbody = document.createElement("tbody");
+  const start = (contractorState.page - 1) * PAGE_SIZE;
+  const pageRows = rows.slice(start, start + PAGE_SIZE);
+  for (const r of pageRows) {
+    const tr = document.createElement("tr");
+    const tdName = document.createElement("td");
+    tdName.textContent = r.name;
+    const tdProj = document.createElement("td");
+    tdProj.className = "is-num";
+    tdProj.textContent = r.projects.toLocaleString("en-US");
+    const tdFlag = document.createElement("td");
+    tdFlag.className = "is-num";
+    tdFlag.textContent = r.flagged.toLocaleString("en-US");
+    const tdShare = document.createElement("td");
+    tdShare.className = "is-num";
+    tdShare.textContent = `${r.sharePct.toFixed(1)}%`;
+    tr.append(tdName, tdProj, tdFlag, tdShare);
+    tbody.appendChild(tr);
+  }
+  table.appendChild(tbody);
+  scroll.appendChild(table);
+  wrap.appendChild(scroll);
+
+  if (totalPages > 1) {
+    const pager = document.createElement("div");
+    pager.className = "list-pager";
+    const end = Math.min(start + PAGE_SIZE, rows.length);
+    const info = document.createElement("span");
+    info.className = "num";
+    info.textContent = `Showing ${start + 1}–${end} of ${rows.length.toLocaleString("en-US")} (page ${contractorState.page} of ${totalPages})`;
+    const actions = document.createElement("div");
+    actions.className = "pager-actions";
+
+    const prev = document.createElement("button");
+    prev.type = "button";
+    prev.className = "btn-secondary";
+    prev.textContent = "Previous";
+    prev.disabled = contractorState.page <= 1;
+    prev.addEventListener("click", () => {
+      if (contractorState.page > 1) {
+        contractorState.page -= 1;
+        updateContractorsTable(getSnapshot());
+      }
+    });
+
+    const next = document.createElement("button");
+    next.type = "button";
+    next.className = "btn-secondary";
+    next.textContent = "Next";
+    next.disabled = contractorState.page >= totalPages;
+    next.addEventListener("click", () => {
+      if (contractorState.page < totalPages) {
+        contractorState.page += 1;
+        updateContractorsTable(getSnapshot());
+      }
+    });
+
+    actions.append(prev, next);
+    pager.append(info, actions);
+    wrap.appendChild(pager);
+  }
+}
+
+function renderContractors(snapshot) {
+  const host = document.getElementById("contractors-body");
+  if (!host) return;
+
+  if (!SHOW_CONTRACTOR) {
+    host.innerHTML = `<p>Contractor names are hidden by configuration (<code>SHOW_CONTRACTOR = false</code>).</p>`;
+    return;
+  }
+
+  if (!snapshot.loaded) return;
+
+  if (!contractorState.shellBuilt) {
+    host.innerHTML = `
+      <ul>
+        <li>Contractor is never a model input; this table is a post-hoc descriptive tabulation only.</li>
+        <li>Names are standardized by stripping "FORMERLY…"/"FOR…" tags and splitting "/" joint ventures, but they are not entity-resolved (aliases and truncated strings remain separate).</li>
+        <li>Joint-venture contracts (1,313 contracts, 13.5% of rows) count once for each listed partner.</li>
+        <li>Small project counts are unstable (48% of raw contractor strings appear on a single project).</li>
+        <li>Higher flag shares reflect cost and duration variance only and are not evidence of wrongdoing.</li>
+      </ul>
+      <div class="contractor-controls">
+        <label for="contractor-min-projects">Minimum projects</label>
+        <input id="contractor-min-projects" type="number" min="1" max="113" step="1" value="${contractorState.minProjects}">
+        <span id="contractor-count-line" class="num"></span>
+      </div>
+      <div id="contractor-table-wrap"></div>
+    `;
+    const minInput = document.getElementById("contractor-min-projects");
+    if (minInput) {
+      minInput.addEventListener("input", (e) => {
+        const val = parseInt(e.target.value, 10);
+        if (!Number.isNaN(val) && val >= 1) {
+          contractorState.minProjects = val;
+          updateContractorsTable(getSnapshot());
+        }
+      });
+    }
+    contractorState.shellBuilt = true;
+  }
+
+  updateContractorsTable(snapshot);
+}
+
+function renderMethod(snapshot) {
+  if (methodState.rendered || !snapshot.loaded || !snapshot.modelCard) return;
+  const host = document.getElementById("method-model-info");
+  if (!host) return;
+
+  const mc = snapshot.modelCard;
+  host.innerHTML = "";
+
+  const note = document.createElement("p");
+  note.textContent = mc.note;
+  host.appendChild(note);
+
+  const dl = document.createElement("dl");
+  dl.className = "method-meta-list";
+  const addMeta = (k, v) => {
+    const dt = document.createElement("dt");
+    dt.textContent = k;
+    const dd = document.createElement("dd");
+    dd.className = "num";
+    dd.textContent = v;
+    dl.append(dt, dd);
+  };
+  addMeta("Algorithm", mc.algorithm);
+  addMeta(
+    "Parameters",
+    `n_estimators = ${mc.parameters.n_estimators}, random_state = ${mc.parameters.random_state}, contamination = "${mc.parameters.contamination}"`
+  );
+  addMeta("Features used", mc.features.join(", "));
+  addMeta(
+    "Versions",
+    `Python ${mc.versions.python}, pandas ${mc.versions.pandas}, numpy ${mc.versions.numpy}, scikit-learn ${mc.versions["scikit-learn"]}`
+  );
+  addMeta("Run date", mc.runDate);
+  addMeta("Scored / excluded", `${mc.totalScored.toLocaleString("en-US")} scored / ${mc.totalExcluded.toLocaleString("en-US")} excluded`);
+  host.appendChild(dl);
+
+  const strataScroll = document.createElement("div");
+  strataScroll.className = "table-scroll";
+  strataScroll.appendChild(
+    buildPlainTable(
+      [
+        { label: "Model stratum", numeric: false },
+        { label: "Projects", numeric: true },
+        { label: "Confidence note", numeric: false },
+      ],
+      mc.strata.map((s) => [
+        s.name,
+        s.n.toLocaleString("en-US"),
+        s.lowConfidence
+          ? `Low confidence (pooled ${s.minorTypes.length} minor types)`
+          : "Individual per-type model",
+      ])
+    )
+  );
+  host.appendChild(strataScroll);
+
+  const minor = mc.strata.find((s) => s.lowConfidence);
+  if (minor && minor.minorTypes?.length) {
+    const det = document.createElement("details");
+    det.className = "table-details";
+    const sum = document.createElement("summary");
+    sum.textContent = `Show the ${minor.minorTypes.length} minor types pooled into "${minor.name}" (${minor.n} projects)`;
+    const ul = document.createElement("ul");
+    for (const t of minor.minorTypes) {
+      const li = document.createElement("li");
+      li.textContent = t;
+      ul.appendChild(li);
+    }
+    det.append(sum, ul);
+    host.appendChild(det);
+  }
+
+  methodState.rendered = true;
+}
+
 function render(snapshot) {
   renderSummary(snapshot);
   renderGauge(snapshot.sensitivity, snapshot.flaggedProjects.length);
@@ -951,6 +1622,9 @@ function render(snapshot) {
   renderFlaggedList(snapshot);
   renderDetailPanel(snapshot);
   renderMap(snapshot);
+  renderSanity(snapshot);
+  renderContractors(snapshot);
+  renderMethod(snapshot);
 }
 
 document.addEventListener("DOMContentLoaded", () => {
