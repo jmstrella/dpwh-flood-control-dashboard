@@ -1,0 +1,117 @@
+{
+  "algorithm": "IsolationForest",
+  "note": "Prototype scoring following paper Section 8; not reported in the paper; no ground-truth labels exist.",
+  "parameters": {
+    "n_estimators": 300,
+    "random_state": 42,
+    "contamination": "auto"
+  },
+  "seed": 42,
+  "runDate": "2026-12-09",
+  "versions": {
+    "python": "3.14.3",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "scikit-learn": "1.9.1"
+  },
+  "features": [
+    "cost_ratio",
+    "log_cost",
+    "log_duration",
+    "cpd_rel"
+  ],
+  "contextOnly": [
+    "Region",
+    "Province",
+    "Municipality",
+    "MainIsland",
+    "ProjectLatitude",
+    "ProjectLongitude",
+    "FundingYear"
+  ],
+  "excludedFeatures": [
+    "Contractor",
+    "ContractorCount",
+    "FundingYear",
+    "ProjectId",
+    "ContractId",
+    "ProjectName",
+    "LegislativeDistrict",
+    "ProvincialCapital",
+    "ProvincialCapitalLatitude",
+    "ProvincialCapitalLongitude",
+    "CostVariance"
+  ],
+  "sensitivityRange": {
+    "min": 1.0,
+    "max": 3.0,
+    "step": 0.1,
+    "default": 2.4
+  },
+  "flagRule": "scorePctInType >= 100 - t",
+  "abcStandardValues": [
+    49000000,
+    96500000
+  ],
+  "totalScored": 9698,
+  "totalExcluded": 157,
+  "strata": [
+    {
+      "name": "Construction of Flood Mitigation Structure",
+      "n": 6253,
+      "lowConfidence": false
+    },
+    {
+      "name": "Construction of Slope Protection Structure",
+      "n": 737,
+      "lowConfidence": false
+    },
+    {
+      "name": "Construction of Revetment",
+      "n": 731,
+      "lowConfidence": false
+    },
+    {
+      "name": "Construction of Drainage Structure",
+      "n": 664,
+      "lowConfidence": false
+    },
+    {
+      "name": "Rehabilitation / Major Repair of Flood Control Structure",
+      "n": 628,
+      "lowConfidence": false
+    },
+    {
+      "name": "Construction of Dike",
+      "n": 224,
+      "lowConfidence": false
+    },
+    {
+      "name": "Rehabilitation / Major Repair of Drainage Structure",
+      "n": 214,
+      "lowConfidence": false
+    },
+    {
+      "name": "Construction of Flood Mitigation Facility",
+      "n": 169,
+      "lowConfidence": false
+    },
+    {
+      "name": "Other (10 minor types)",
+      "n": 78,
+      "lowConfidence": true,
+      "minorTypes": [
+        "Construction of Cutoff Channel",
+        "Construction of Groundsill",
+        "Construction of Retarding Basin",
+        "Construction of Spur Dike",
+        "Construction of Waterway",
+        "Embankment",
+        "Rehabilitation / Major Repair of Flood Mitigation Facility",
+        "Rehabilitation / Major Repair of Slope Protection Structure",
+        "Repair/Maintenance of Flood Control Structures",
+        "Upgrading of Drainage Structure"
+      ]
+    }
+  ]
+}
