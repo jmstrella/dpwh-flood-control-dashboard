@@ -23,6 +23,7 @@ const state = {
   selectedProjectId: null,
   projects: [],
   byId: new Map(),
+  excluded: [],
   summary: null,
   modelCard: null,
   options: {
@@ -152,8 +153,10 @@ export function getSnapshot() {
     selectedProjectId: state.selectedProjectId,
     selectedProject,
     totalCount: state.projects.length,
+    allProjects: state.projects,
     filteredProjects,
     flaggedProjects,
+    excluded: state.excluded,
     summary: state.summary,
     modelCard: state.modelCard,
     options: state.options,
@@ -217,18 +220,20 @@ export function selectProject(projectId) {
 export async function initStore() {
   if (state.loaded) return getSnapshot();
   try {
-    const [projectsRes, summaryRes, modelCardRes] = await Promise.all([
+    const [projectsRes, excludedRes, summaryRes, modelCardRes] = await Promise.all([
       fetch("data/projects.json"),
+      fetch("data/excluded.json"),
       fetch("data/summary.json"),
       fetch("data/model_card.json"),
     ]);
 
-    if (!projectsRes.ok || !summaryRes.ok || !modelCardRes.ok) {
+    if (!projectsRes.ok || !excludedRes.ok || !summaryRes.ok || !modelCardRes.ok) {
       throw new Error("Failed to load required JSON data files.");
     }
 
-    const [projectsJson, summaryText, modelCardJson] = await Promise.all([
+    const [projectsJson, excludedJson, summaryText, modelCardJson] = await Promise.all([
       projectsRes.json(),
+      excludedRes.json(),
       summaryRes.text(),
       modelCardRes.json(),
     ]);
@@ -236,6 +241,7 @@ export async function initStore() {
     const summaryJson = JSON.parse(summaryText.replace(/:\s*NaN\b/g, ": null"));
 
     decodeProjects(projectsJson);
+    state.excluded = Array.isArray(excludedJson.projects) ? excludedJson.projects : [];
     state.summary = summaryJson;
     state.modelCard = modelCardJson;
     state.loaded = true;
