@@ -1,0 +1,6 @@
+﻿data/raw/
+*.pkl
+__pycache__/
+.venv/
+.DS_Store
+node_modules/
