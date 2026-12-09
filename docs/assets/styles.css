@@ -1020,6 +1020,107 @@ select {
   margin: 0;
 }
 
+/* EDA section: plain charts without boxed cards */
+.eda-findings p {
+  margin: 0 0 0.625rem;
+}
+
+.eda-chart-wrap {
+  position: relative;
+  width: 100%;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.eda-chart-short {
+  height: 260px;
+}
+
+.eda-chart-med {
+  height: 320px;
+}
+
+.eda-chart-tall {
+  height: 440px;
+}
+
+/* Figures section: white plate behind PNGs, thin rules, native dialog */
+.figure-entry {
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.figure-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin: 0 0 0.5rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background-color: #FFFFFF;
+  cursor: zoom-in;
+}
+
+.figure-plate {
+  background-color: #FFFFFF;
+  border-radius: var(--radius);
+  padding: 0.5rem;
+}
+
+.figure-btn img,
+.figure-dialog img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.figure-caption {
+  margin: 0 0 0.35rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  max-width: 68ch;
+}
+
+.figure-dialog {
+  max-width: min(960px, 94vw);
+  max-height: 92vh;
+  padding: 1rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background-color: var(--surface);
+  color: var(--ink);
+}
+
+.figure-dialog::backdrop {
+  background-color: rgba(14, 26, 34, 0.72);
+}
+
+.figure-dialog-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.figure-dialog-title {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+/* References */
+.ref-list {
+  padding-left: 1.25rem;
+  margin: 0.5rem 0 0;
+}
+
+.ref-list li {
+  margin-bottom: 0.625rem;
+  overflow-wrap: anywhere;
+}
+
 /* Footer */
 .site-footer {
   margin-top: 2.5rem;
