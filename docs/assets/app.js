@@ -64,6 +64,139 @@ const methodState = {
   rendered: false,
 };
 
+const edaState = {
+  charts: {},
+  lastTheme: "",
+  sortKey: "n",
+  sortDir: "desc",
+};
+
+const figuresState = {
+  rendered: false,
+};
+
+const PAPER_FIGURES = [
+  {
+    file: "fig01_cost_dist.png",
+    caption: "Figure 1. Distribution of contract cost.",
+    answers: "What it answers (Q3): how large contracts typically are and how evenly they are spread.",
+    conclusion: "Conclusion: the typical project is ₱49.0M (mean ₱55.8M), and the right skew (1.33) is mild: the largest contract (₱289.5M) is only about six times the median, so cost outliers are few (132 projects, 1.4%). The log panel shows a left shoulder of small projects and sharp spikes instead of a smooth curve, which means budgets are set at standard amounts.",
+    implication: "Implication: cost should be log-transformed before modeling, and raw-peso comparisons would be dominated by the few large contracts.",
+  },
+  {
+    file: "fig02_duration_dist.png",
+    caption: "Figure 2. Distribution of project duration.",
+    answers: "What it answers (Q3): how long projects take and whether durations are consistent.",
+    conclusion: "Conclusion: most projects finish in a narrow band (middle 50%: 161–299 days; median 228), but the tail is extreme. The 99th percentile is 692 days while the maximum is 2,012, so duration is far more skewed than cost (2.55 vs 1.33). Only 71 projects exceed 730 days and 20 exceed 1,000, so these are rare cases worth review, although some may be legitimate multi-year works.",
+    implication: "Implication: duration needs a log transform, and long-duration projects should be flagged against peers of the same type rather than against a single national cutoff.",
+  },
+  {
+    file: "fig03_variance_dist.png",
+    caption: "Figure 3. Distribution of cost variance (%).",
+    answers: "What it answers (Q2): how close contracts are awarded to their approved budget (ABC).",
+    conclusion: "Conclusion: the distribution is a spike at zero with a one-sided left tail. About 82% of projects fall between 0% and −3% (including 18.2% exactly at the ABC), only 7.9% are above the ABC, and just 234 projects (2.4%) are more than 10% below it. Because the ABC acts as a ceiling, overruns are almost absent (max +7.7%), so any anomaly in this variable can only be a deep under-bid. The mean (−1.47%) is misleading since it is pulled down by the tail while the median is about 0%.",
+    implication: "Implication: use medians, percentiles and ratios instead of means, and expect an anomaly model to focus on the left tail.",
+  },
+  {
+    file: "fig06_year_counts.png",
+    caption: "Figure 4. Number of projects by funding year.",
+    answers: "What it answers (Q1): whether the years are evenly represented.",
+    conclusion: "Conclusion: they are not. 2022–2024 hold 93% of projects (9,043 of 9,698) and 2021 adds another 6%, whereas 2018–2020 and 2025 have only 3–35 projects each.",
+    implication: "Implication: year-by-year trends are reliable only for 2021–2024, and early or late years should be reported as too small to interpret.",
+  },
+  {
+    file: "fig04_type_counts.png",
+    caption: "Figure 5. Number of projects by project type.",
+    answers: "What it answers (Q1, Q6): whether every project type has enough data for its own model.",
+    conclusion: "Conclusion: one type (Flood Mitigation Structure) accounts for 64.5% of rows, eight types have at least 100 projects, and the other ten together have only 78.",
+    implication: "Implication: a single pooled model would mostly describe one type, so stratified models are justified for the eight large types, and the small types should be pooled as \"Other\" and treated as low-confidence.",
+  },
+  {
+    file: "fig05_region_counts.png",
+    caption: "Figure 6. Number of projects by region.",
+    answers: "What it answers (Q1): where flood-control projects are concentrated.",
+    conclusion: "Conclusion: Region III is the largest (1,617 projects, 16.7% of the total and 18.1% of contract value), followed by NCR (1,057), and Luzon holds 67.8% of all projects. Region IX is the smallest with 132 projects.",
+    implication: "Implication: regional rates for small regions, such as Region IX's 12.9% extreme-variance share, rest on few projects and should be read cautiously, and the map dashboard will be much denser in Luzon.",
+  },
+  {
+    file: "fig07_contractors.png",
+    caption: "Figure 7. Contractor activity: top contractors and distribution of projects per contractor.",
+    answers: "What it answers (Q5): whether work is spread across many contractors or held by a few.",
+    conclusion: "Conclusion: the left panel shows that even the most active contractor handles only 113 projects (1.2% of the total). The right panel shows a long tail: 48% of the 2,409 contractor names have a single project and 65% have two or fewer.",
+    implication: "Implication: contractor-level anomaly models are not feasible because there is too little data per contractor, so contractor should be used for post-hoc ranking and filtering only. Name variants and joint ventures also mean that these counts are approximate.",
+  },
+  {
+    file: "fig09_corr.png",
+    caption: "Figure 8. Spearman correlation heatmap.",
+    answers: "What it answers (Q3, Q6): which variables move together and which carry independent information.",
+    conclusion: "Conclusion: the only moderate relationships are cost with duration (ρ = 0.39), cost with contractor count (0.26, larger contracts are more often joint ventures) and cost with cost variance (0.25, small contracts account for the deep under-bids). Cost variance has |ρ| < 0.07 with location, year and duration, and the strong latitude–longitude value (−0.77) only reflects the shape of the archipelago.",
+    implication: "Implication: no pair is strong enough to cause redundancy, so cost, duration and variance each add information, but cost variance cannot be predicted from simple attributes, which is why an unsupervised multivariate method is needed.",
+  },
+  {
+    file: "fig12_cost_vs_duration.png",
+    caption: "Figure 9. Contract cost vs duration (random sample of 4,000 projects, log axes, coloured by cost variance).",
+    answers: "What it answers (Q3): whether bigger contracts reliably take longer.",
+    conclusion: "Conclusion: only loosely. The cloud is wide and diffuse (ρ = 0.39), so projects of similar duration can differ in cost by an order of magnitude. The deep under-bids (dark points) are mostly lower-cost projects: the 235 extreme projects have a median cost of ₱29.4M against ₱49.0M overall, with ordinary durations (242 vs 228 days).",
+    implication: "Implication: neither cost nor duration alone identifies unusual projects, so a ratio such as cost-per-day, compared within project type, is the more suitable feature.",
+  },
+  {
+    file: "fig11_variance_by_region.png",
+    caption: "Figure 10. Mean and median cost variance by region.",
+    answers: "What it answers (Q4): whether regions differ in how far contracts fall below the ABC.",
+    conclusion: "Conclusion: the gap between the bars (mean) and the dots (median) is the key. Region V has the lowest mean (−4.45%) but a median of 0%, so its result comes from a few extreme under-bids, not from a shift of typical projects. NCR is different: its mean (−1.76%) and median (−1.53%) are both negative, so the whole region is awarded below the ABC.",
+    implication: "Implication: region is the strongest factor for cost variance (Kruskal–Wallis H = 659), but the regional differences are mainly in tails and award practices, so mean comparisons alone would mislead.",
+  },
+  {
+    file: "fig14_status_by_region.png",
+    caption: "Figure 11. Share of projects under, exactly at, or over the ABC by region.",
+    answers: "What it answers (Q2, Q4): how award patterns differ across regions.",
+    conclusion: "Conclusion: the mix varies a lot: exact-ABC awards range from 0.8% (Region IV-B) to 48% (Region XI), and over-ABC awards from 0.3% (Region XI) to 24.8% (CAR). Such large differences are unlikely to come from project characteristics alone and point to regional differences in bidding behavior, ABC-setting or reporting.",
+    implication: "Implication: region should be used as context when explaining a flag, and the figure is descriptive only, not evidence of misconduct.",
+  },
+  {
+    file: "fig10_variance_by_type.png",
+    caption: "Figure 12. Cost variance by project type (boxplots).",
+    answers: "What it answers (Q4): whether some project types are awarded further from the ABC than others.",
+    conclusion: "Conclusion: the medians of all types are near 0%, so the typical project is similar everywhere, but the spread differs. Rehabilitation (std 7.7% and 5.7%), drainage (6.9%) and flood-mitigation structures (6.5%) have wider tails than revetment (3.3%), slope protection (3.7%) and dike (3.9%).",
+    implication: "Implication: an anomaly threshold on cost variance should be type-specific, since the same deviation from the ABC is more unusual for a revetment (std 3.3%) than for rehabilitation work (std 7.7%).",
+  },
+  {
+    file: "fig17_cpd_by_type.png",
+    caption: "Figure 13. Cost per day by project type (log scale).",
+    answers: "What it answers (Q3, Q6): whether projects of different types can be compared on cost and duration without adjustment.",
+    conclusion: "Conclusion: they cannot. Median cost-per-day is about ₱60k for drainage and ₱74k for drainage rehabilitation, versus about ₱217k for flood-mitigation structures, ₱234k for revetments, ₱269k for slope protection and ₱289–306k for dikes and facilities.",
+    implication: "Implication: this is the strongest evidence for stratified modeling, because a pooled model would flag many ordinary drainage projects as \"cheap\" only because of their type.",
+  },
+  {
+    file: "fig13_year_trend.png",
+    caption: "Figure 14. Mean cost variance and median duration by funding year (2021–2024).",
+    answers: "What it answers (Q4): whether awards or project durations changed over time.",
+    conclusion: "Conclusion: awards moved closer to the ABC (mean variance from −3.15% to −0.74%) and median duration fell from 286 to 187 days. However, the data include only completed projects, so recent cohorts are biased toward short projects, and the 2021 mean is dominated by a few extreme under-bids.",
+    implication: "Implication: the figure does not show that procurement improved, and the trend should be reported as suggestive and affected by right-censoring.",
+  },
+  {
+    file: "fig08_concentration.png",
+    caption: "Figure 15. Concentration of contract value among contractors.",
+    answers: "What it answers (Q5): how unequally contract value is shared.",
+    conclusion: "Conclusion: the curve sits clearly above the diagonal (equal sharing), so value is concentrated: the top 1% of contractors (24 firms) hold 18.8% of total value and 138 contractors (about 6%) account for half of it. Still, no single firm holds more than about 1.5%, and the top 15 hold 13.6%.",
+    implication: "Implication: concentration exists but is moderate in this dataset, and it cannot be compared directly with the press claims about 15 contractors because the ranking basis differs and contractor names (aliases, joint ventures) are not entity-resolved.",
+  },
+  {
+    file: "fig15_extreme_by_region.png",
+    caption: "Figure 16. Extreme cost-variance projects (< −10% or > +5%) by region.",
+    answers: "What it answers (Q2): where the unusual under-bids occur.",
+    conclusion: "Conclusion: they cluster geographically: Region V has the most (60, or 7.7% of its projects) while Region IX has the highest rate (17 projects, 12.9%), followed by Region IV-B (6.7%). Flood Mitigation Structure is slightly over-represented among them (74.5% vs 64.5% of all projects).",
+    implication: "Implication: these regions are the natural first places to check for data-entry issues or scope reductions, and an anomaly model that flags them is plausible, but it should show that flags are not simply a proxy for region.",
+  },
+  {
+    file: "fig16_coords.png",
+    caption: "Figure A1. Project coordinates.",
+    answers: "What it answers (Section 4.5, Deployment): whether the coordinates are usable for the map.",
+    conclusion: "Conclusion: all 9,698 points fall within the Philippines and trace the main island groups, with dense clusters around Metro Manila and Central Luzon.",
+    implication: "Implication: no geocoding is needed, but the dashboard needs marker clustering or zoom levels to avoid overplotting in Luzon.",
+  },
+];
+
 function getSystemDark() {
   return (
     typeof window.matchMedia === "function" &&
@@ -101,6 +234,8 @@ function applyTheme(theme) {
   if (snap.loaded) {
     sanityState.lastKey = "";
     renderSanity(snap);
+    edaState.lastTheme = "";
+    renderEdaCharts(snap);
   }
 }
 
@@ -1613,6 +1748,431 @@ function renderMethod(snapshot) {
   methodState.rendered = true;
 }
 
+function upsertBarChart(key, canvasId, config) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas || typeof Chart === "undefined") return;
+  if (!edaState.charts[key]) {
+    edaState.charts[key] = new Chart(canvas, config);
+  } else {
+    const ch = edaState.charts[key];
+    ch.data = config.data;
+    ch.options = config.options;
+    ch.update();
+  }
+}
+
+function renderEdaCharts(snapshot) {
+  if (!snapshot.loaded || !snapshot.summary) return;
+  const theme = activeTheme();
+  if (edaState.lastTheme === theme) return;
+  edaState.lastTheme = theme;
+
+  if (typeof Chart === "undefined") return;
+  Chart.defaults.font.family = '"Public Sans", system-ui, -apple-system, sans-serif';
+  Chart.defaults.font.size = 14;
+  const colors = chartThemeColors(theme);
+  const s = snapshot.summary;
+
+  // 1. Variance histogram (log y-axis, extreme tail in Flag red, one direct label)
+  const bins = s.varianceHistogram || [];
+  const histLabels = bins.map((b) => `${b.lo}%`);
+  const histData = bins.map((b) => (b.count > 0 ? b.count : null));
+  const histColors = bins.map((b) => (b.lo < -10 || b.lo >= 5 ? colors.flag : colors.water));
+
+  const extremeTailLabelPlugin = {
+    id: "extremeTailLabel",
+    afterDatasetsDraw(chart) {
+      const { ctx, chartArea, scales } = chart;
+      if (!chartArea || !scales.x || !scales.y) return;
+      ctx.save();
+      ctx.font = '600 14px "Public Sans", system-ui, -apple-system, sans-serif';
+      ctx.fillStyle = chart.data.datasets[0].backgroundColor[0];
+      ctx.textAlign = "left";
+      ctx.fillText("235 extreme projects (< −10% or > +5%)", chartArea.left + 8, chartArea.top + 18);
+      ctx.restore();
+    },
+  };
+
+  upsertBarChart("variance", "eda-variance-chart", {
+    type: "bar",
+    data: {
+      labels: histLabels,
+      datasets: [
+        {
+          label: "Projects",
+          data: histData,
+          backgroundColor: histColors,
+          barPercentage: 1.0,
+          categoryPercentage: 1.0,
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            title(items) {
+              const b = bins[items[0].dataIndex];
+              return `${b.lo}% to ${b.hi}%`;
+            },
+          },
+        },
+      },
+      scales: {
+        x: {
+          ticks: {
+            color: colors.muted,
+            font: { size: 14 },
+            maxRotation: 0,
+            autoSkip: true,
+            maxTicksLimit: 10,
+          },
+          grid: { display: false },
+        },
+        y: {
+          type: "logarithmic",
+          min: 0.8,
+          ticks: {
+            color: colors.muted,
+            font: { size: 14 },
+            callback(v) {
+              if ([1, 10, 100, 1000, 10000].includes(v)) return v.toLocaleString("en-US");
+              return "";
+            },
+          },
+          grid: { color: colors.grid },
+        },
+      },
+    },
+    plugins: [extremeTailLabelPlugin],
+  });
+
+  // 2. Projects by type (8 major + pooled Other)
+  const majorAndOther = (s.typeStats || [])
+    .filter((t) => t.pooled || t.n >= 100)
+    .sort((a, b) => Number(a.pooled) - Number(b.pooled) || b.n - a.n);
+
+  const shortType = (name) =>
+    name
+      .replace("Construction of ", "")
+      .replace("Rehabilitation / Major Repair of ", "Rehab: ");
+
+  upsertBarChart("type", "eda-type-chart", {
+    type: "bar",
+    data: {
+      labels: majorAndOther.map((t) => shortType(t.type)),
+      datasets: [
+        {
+          label: "Projects",
+          data: majorAndOther.map((t) => t.n),
+          backgroundColor: majorAndOther.map((t) => (t.pooled ? colors.muted : colors.water)),
+        },
+      ],
+    },
+    options: {
+      indexAxis: "y",
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: {
+          beginAtZero: true,
+          ticks: { color: colors.muted, font: { size: 14 } },
+          grid: { color: colors.grid },
+        },
+        y: {
+          ticks: { color: colors.ink, font: { size: 14 } },
+          grid: { display: false },
+        },
+      },
+    },
+  });
+
+  // 3. Projects by funding year
+  const years = (s.yearStats || []).slice().sort((a, b) => a.year - b.year);
+  upsertBarChart("year", "eda-year-chart", {
+    type: "bar",
+    data: {
+      labels: years.map((y) => String(y.year)),
+      datasets: [
+        {
+          label: "Projects",
+          data: years.map((y) => y.n),
+          backgroundColor: colors.water,
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: {
+          ticks: { color: colors.ink, font: { size: 14 } },
+          grid: { display: false },
+        },
+        y: {
+          beginAtZero: true,
+          ticks: { color: colors.muted, font: { size: 14 } },
+          grid: { color: colors.grid },
+        },
+      },
+    },
+  });
+
+  // 4. Projects by region (16 regions)
+  const regions = (s.regionStats || []).slice().sort((a, b) => b.n - a.n);
+  upsertBarChart("region", "eda-region-chart", {
+    type: "bar",
+    data: {
+      labels: regions.map((r) =>
+        r.region
+          .replace("National Capital Region", "NCR")
+          .replace("Cordillera Administrative Region", "CAR")
+      ),
+      datasets: [
+        {
+          label: "Projects",
+          data: regions.map((r) => r.n),
+          backgroundColor: colors.water,
+        },
+      ],
+    },
+    options: {
+      indexAxis: "y",
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: {
+          beginAtZero: true,
+          ticks: { color: colors.muted, font: { size: 14 } },
+          grid: { color: colors.grid },
+        },
+        y: {
+          ticks: { color: colors.ink, font: { size: 14 } },
+          grid: { display: false },
+        },
+      },
+    },
+  });
+
+  // 5. Median cost per day by project type (8 major + Other sorted by medianCostPerDay desc)
+  const cpdTypes = majorAndOther
+    .slice()
+    .sort((a, b) => b.medianCostPerDay - a.medianCostPerDay);
+
+  upsertBarChart("cpd", "eda-cpd-chart", {
+    type: "bar",
+    data: {
+      labels: cpdTypes.map((t) => shortType(t.type)),
+      datasets: [
+        {
+          label: "Median cost per day (₱k)",
+          data: cpdTypes.map((t) => Math.round(t.medianCostPerDay / 1000)),
+          backgroundColor: colors.water,
+        },
+      ],
+    },
+    options: {
+      indexAxis: "y",
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: {
+          beginAtZero: true,
+          ticks: {
+            color: colors.muted,
+            font: { size: 14 },
+            callback: (v) => `₱${v}k`,
+          },
+          grid: { color: colors.grid },
+        },
+        y: {
+          ticks: { color: colors.ink, font: { size: 14 } },
+          grid: { display: false },
+        },
+      },
+    },
+  });
+}
+
+function renderEdaRegionTable(snapshot) {
+  const host = document.getElementById("eda-region-table");
+  if (!host || !snapshot.loaded || !snapshot.summary?.regionStats) return;
+
+  const cols = [
+    { key: "region", label: "Region", numeric: false, defaultDir: "asc" },
+    { key: "n", label: "Projects", numeric: true, defaultDir: "desc" },
+    { key: "shareOfProjects", label: "Share", numeric: true, defaultDir: "desc" },
+    { key: "totalValueBillion", label: "Value (₱B)", numeric: true, defaultDir: "desc" },
+    { key: "meanVarPct", label: "Mean var.", numeric: true, defaultDir: "asc" },
+    { key: "medianVarPct", label: "Median var.", numeric: true, defaultDir: "asc" },
+    { key: "exactPct", label: "Exact ABC", numeric: true, defaultDir: "desc" },
+    { key: "overPct", label: "Over ABC", numeric: true, defaultDir: "desc" },
+    { key: "extremeCount", label: "Extreme n", numeric: true, defaultDir: "desc" },
+    { key: "extremeRatePct", label: "Extreme rate", numeric: true, defaultDir: "desc" },
+  ];
+
+  const factor = edaState.sortDir === "asc" ? 1 : -1;
+  const rows = [...snapshot.summary.regionStats].sort((a, b) => {
+    const av = a[edaState.sortKey];
+    const bv = b[edaState.sortKey];
+    const cmp = typeof av === "number" ? av - bv : String(av).localeCompare(String(bv));
+    if (cmp !== 0) return cmp * factor;
+    return a.region.localeCompare(b.region);
+  });
+
+  host.innerHTML = "";
+  const scroll = document.createElement("div");
+  scroll.className = "table-scroll";
+  const table = document.createElement("table");
+  table.className = "plain-table";
+
+  const thead = document.createElement("thead");
+  const hr = document.createElement("tr");
+  for (const col of cols) {
+    const th = document.createElement("th");
+    th.scope = "col";
+    if (col.numeric) th.className = "is-num";
+    const sorted = edaState.sortKey === col.key;
+    th.setAttribute(
+      "aria-sort",
+      sorted ? (edaState.sortDir === "asc" ? "ascending" : "descending") : "none"
+    );
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "sort-btn";
+    const arrow = sorted ? (edaState.sortDir === "asc" ? " ▲" : " ▼") : "";
+    btn.textContent = `${col.label}${arrow}`;
+    btn.addEventListener("click", () => {
+      if (edaState.sortKey === col.key) {
+        edaState.sortDir = edaState.sortDir === "asc" ? "desc" : "asc";
+      } else {
+        edaState.sortKey = col.key;
+        edaState.sortDir = col.defaultDir;
+      }
+      renderEdaRegionTable(getSnapshot());
+    });
+    th.appendChild(btn);
+    hr.appendChild(th);
+  }
+  thead.appendChild(hr);
+  table.appendChild(thead);
+
+  const tbody = document.createElement("tbody");
+  for (const r of rows) {
+    const tr = document.createElement("tr");
+    const cells = [
+      { text: r.region, num: false },
+      { text: r.n.toLocaleString("en-US"), num: true },
+      { text: `${r.shareOfProjects.toFixed(1)}%`, num: true },
+      { text: `₱${r.totalValueBillion.toFixed(1)}B`, num: true },
+      { text: formatSignedPct(r.meanVarPct), num: true },
+      { text: formatSignedPct(r.medianVarPct), num: true },
+      { text: `${r.exactPct.toFixed(1)}%`, num: true },
+      { text: `${r.overPct.toFixed(1)}%`, num: true },
+      { text: r.extremeCount.toLocaleString("en-US"), num: true },
+      { text: `${r.extremeRatePct.toFixed(1)}%`, num: true },
+    ];
+    for (const c of cells) {
+      const td = document.createElement("td");
+      if (c.num) td.className = "is-num";
+      td.textContent = c.text;
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  }
+  table.appendChild(tbody);
+  scroll.appendChild(table);
+  host.appendChild(scroll);
+}
+
+function renderEda(snapshot) {
+  if (!snapshot.loaded || !snapshot.summary) return;
+  renderEdaCharts(snapshot);
+  if (!document.getElementById("eda-region-table")?.querySelector("table")) {
+    renderEdaRegionTable(snapshot);
+  }
+}
+
+function renderFigures() {
+  if (figuresState.rendered) return;
+  const host = document.getElementById("figures-list");
+  const dialog = document.getElementById("figure-dialog");
+  const dlgImg = document.getElementById("figure-dialog-img");
+  const dlgCap = document.getElementById("figure-dialog-caption");
+  const dlgClose = document.getElementById("figure-dialog-close");
+  if (!host) return;
+
+  host.innerHTML = "";
+  for (const fig of PAPER_FIGURES) {
+    const article = document.createElement("figure");
+    article.className = "figure-entry";
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "figure-btn";
+    btn.setAttribute("aria-label", `Enlarge ${fig.caption}`);
+
+    const img = document.createElement("img");
+    img.src = `assets/figures/${fig.file}`;
+    img.alt = fig.caption;
+    img.loading = "lazy";
+    btn.appendChild(img);
+
+    btn.addEventListener("click", () => {
+      if (!dialog || !dlgImg || !dlgCap) return;
+      dlgImg.src = `assets/figures/${fig.file}`;
+      dlgImg.alt = fig.caption;
+      dlgCap.textContent = fig.caption;
+      if (typeof dialog.showModal === "function") {
+        dialog.showModal();
+      } else {
+        dialog.setAttribute("open", "");
+      }
+    });
+
+    const cap = document.createElement("figcaption");
+    cap.className = "figure-caption";
+    cap.textContent = fig.caption;
+
+    const details = document.createElement("details");
+    details.className = "table-details";
+    const summary = document.createElement("summary");
+    summary.textContent = "What it answers, conclusion, and implication";
+
+    const p1 = document.createElement("p");
+    p1.textContent = fig.answers;
+    const p2 = document.createElement("p");
+    p2.textContent = fig.conclusion;
+    const p3 = document.createElement("p");
+    p3.textContent = fig.implication;
+
+    details.append(summary, p1, p2, p3);
+    article.append(btn, cap, details);
+    host.appendChild(article);
+  }
+
+  if (dialog && dlgClose) {
+    dlgClose.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+  }
+
+  figuresState.rendered = true;
+}
+
 function render(snapshot) {
   renderSummary(snapshot);
   renderGauge(snapshot.sensitivity, snapshot.flaggedProjects.length);
@@ -1625,12 +2185,14 @@ function render(snapshot) {
   renderSanity(snapshot);
   renderContractors(snapshot);
   renderMethod(snapshot);
+  renderEda(snapshot);
 }
 
 document.addEventListener("DOMContentLoaded", () => {
   setupThemeToggle();
   initMap();
   bindControls();
+  renderFigures();
   subscribe(render);
   initStore();
 });

@@ -306,9 +306,98 @@
         </ul>
       </section>
 
-      <section id="eda"></section>
-      <section id="figures"></section>
-      <section id="references"></section>
+      <section id="eda" class="report-section" aria-labelledby="eda-title">
+        <h2 id="eda-title">Exploratory data analysis</h2>
+
+        <h3>Eight key findings (paper Section 7)</h3>
+        <div class="eda-findings">
+          <p><span class="num">1.</span> <strong>Awards cluster at the ABC ceiling.</strong> The median cost variance is ≈ <span class="num">0%</span>; <span class="num">73.9%</span> of projects are under, <span class="num">18.2%</span> exactly at, and <span class="num">7.9%</span> above the ABC. Cost overruns relative to the ABC are essentially absent (max <span class="num">+7.7%</span>).</p>
+          <p><span class="num">2.</span> <strong>Anomaly-relevant behavior lives in a thin left tail.</strong> <span class="num">235</span> projects (<span class="num">2.4%</span>) are extreme, nearly all deep under-bids, and the three largest are in Albay (Region V) with <span class="num">−89%</span> to <span class="num">−98%</span> variance. These need verification: they may be data-entry errors, scope reductions or genuinely aggressive bids.</p>
+          <p><span class="num">3.</span> <strong>Region matters most for cost variance.</strong> It is the strongest differentiator (H = <span class="num">659</span>), with very different exact-ABC rates (<span class="num">0.8%</span> to <span class="num">48%</span>) and over-ABC rates (<span class="num">0.3%</span> to <span class="num">24.8%</span>). NCR is the only region whose <em>typical</em> project is below the ABC (median <span class="num">−1.5%</span>).</p>
+          <p><span class="num">4.</span> <strong>Project type drives cost and cost-per-day, not variance.</strong> Median cost-per-day is ≈ <span class="num">₱60k</span> for drainage vs ≈ <span class="num">₱217–306k</span> for other structures. Without stratification, project type would be mistaken for abnormality.</p>
+          <p><span class="num">5.</span> <strong>The ABC is standardized.</strong> About one in five ABCs sits at <span class="num">₱48–50M</span>, with spikes at exactly <span class="num">₱49M</span> and <span class="num">₱96.5M</span>. Cost variance therefore measures the bid discount from a standard ceiling, not a deviation from a project-specific estimate.</p>
+          <p><span class="num">6.</span> <strong>Data are heavily imbalanced</strong> by type (<span class="num">64.5%</span> in one class; <span class="num">10</span> types total <span class="num">78</span> rows), by year (<span class="num">93%</span> in <span class="num">2022–2024</span>) and by contractor (<span class="num">48%</span> of contractors have one project).</p>
+          <p><span class="num">7.</span> <strong>Time trends are unreliable.</strong> Rising award closeness to the ABC and shrinking durations from <span class="num">2021</span> to <span class="num">2024</span> are confounded by right-censoring and the thin early years.</p>
+          <p><span class="num">8.</span> <strong>Contract value is concentrated but not extremely so in this dataset.</strong> The top <span class="num">15</span> contractors hold <span class="num">13.6%</span> of the value, and no single contractor holds more than about <span class="num">1.5%</span>.</p>
+        </div>
+
+        <h3>Cost variance distribution (log scale)</h3>
+        <div class="eda-chart-wrap eda-chart-med">
+          <canvas id="eda-variance-chart" aria-label="Histogram of cost variance percentage with logarithmic y-axis"></canvas>
+        </div>
+        <p class="chart-caption">
+          Distribution of cost variance across <span class="num">9,698</span> projects (5-point bins below <span class="num">−10%</span>, 0.25-point bins from <span class="num">−10%</span> to <span class="num">+8%</span>; extreme tail below <span class="num">−10%</span> or above <span class="num">+5%</span> in Flag red). Conclusion: the distribution is a spike at zero with a one-sided left tail, where about <span class="num">82%</span> of projects fall between <span class="num">0%</span> and <span class="num">−3%</span>, only <span class="num">7.9%</span> are above the ABC, and <span class="num">234</span> projects (<span class="num">2.4%</span>) are more than <span class="num">10%</span> below it.
+        </p>
+
+        <h3>Projects by project type</h3>
+        <div class="eda-chart-wrap eda-chart-med">
+          <canvas id="eda-type-chart" aria-label="Bar chart of projects by project type"></canvas>
+        </div>
+        <p class="chart-caption">
+          Project counts for the eight major types plus the <span class="num">10</span> minor types pooled as "Other". Conclusion: one type (Flood Mitigation Structure) accounts for <span class="num">64.5%</span> of rows, eight types have at least <span class="num">100</span> projects, and the other ten together have only <span class="num">78</span>.
+        </p>
+
+        <h3>Projects by funding year</h3>
+        <div class="eda-chart-wrap eda-chart-short">
+          <canvas id="eda-year-chart" aria-label="Bar chart of projects by funding year from 2018 to 2025"></canvas>
+        </div>
+        <p class="chart-caption">
+          Project counts by funding year (<span class="num">2018–2025</span>). Conclusion: <span class="num">2022–2024</span> hold <span class="num">93%</span> of projects (<span class="num">9,043</span> of <span class="num">9,698</span>) and <span class="num">2021</span> adds another <span class="num">6%</span>, whereas <span class="num">2018–2020</span> and <span class="num">2025</span> have only <span class="num">3–35</span> projects each.
+        </p>
+
+        <h3>Projects by region</h3>
+        <div class="eda-chart-wrap eda-chart-tall">
+          <canvas id="eda-region-chart" aria-label="Bar chart of projects across all 16 regions"></canvas>
+        </div>
+        <p class="chart-caption">
+          Project counts across all <span class="num">16</span> regions. Conclusion: Region III is the largest (<span class="num">1,617</span> projects, <span class="num">16.7%</span> of the total and <span class="num">18.1%</span> of contract value), followed by NCR (<span class="num">1,057</span>), and Luzon holds <span class="num">67.8%</span> of all projects while Region IX is the smallest with <span class="num">132</span> projects.
+        </p>
+
+        <h3>Median cost per day by project type</h3>
+        <div class="eda-chart-wrap eda-chart-med">
+          <canvas id="eda-cpd-chart" aria-label="Bar chart of median contract cost per day by project type"></canvas>
+        </div>
+        <p class="chart-caption">
+          Median cost per day across project types (₱). Conclusion: median cost-per-day is about <span class="num">₱60k</span> for drainage and <span class="num">₱74k</span> for drainage rehabilitation, versus about <span class="num">₱217k</span> for flood-mitigation structures, <span class="num">₱234k</span> for revetments, <span class="num">₱269k</span> for slope protection and <span class="num">₱289–306k</span> for dikes and facilities.
+        </p>
+
+        <h3>Regional summary table</h3>
+        <p class="chart-caption">
+          Caution: regional rates for small regions, such as Region IX's <span class="num">12.9%</span> extreme-variance share across <span class="num">132</span> projects, rest on few observations and should be read cautiously.
+        </p>
+        <div id="eda-region-table">
+          <p class="placeholder-note">Loading regional summary…</p>
+        </div>
+      </section>
+
+      <section id="figures" class="report-section" aria-labelledby="figures-title">
+        <h2 id="figures-title">Figures from the paper</h2>
+        <p>
+          All <span class="num">17</span> figures from the EDA paper in paper order. Select any figure to enlarge it, or expand the notes beneath each figure for what it answers, its conclusion, and its implication.
+        </p>
+        <div id="figures-list"></div>
+        <dialog id="figure-dialog" class="figure-dialog" aria-labelledby="figure-dialog-caption">
+          <div class="figure-dialog-bar">
+            <span id="figure-dialog-caption" class="figure-dialog-title"></span>
+            <button id="figure-dialog-close" class="btn-secondary" type="button">Close</button>
+          </div>
+          <div class="figure-plate">
+            <img id="figure-dialog-img" src="" alt="">
+          </div>
+        </dialog>
+      </section>
+
+      <section id="references" class="report-section" aria-labelledby="references-title">
+        <h2 id="references-title">References</h2>
+        <ol class="ref-list">
+          <li>aquiazores. (2026). <em>DPWH flood control projects — cost variance analysis (2021–2024)</em> [GitHub repository; cleaning notebook, cleaned dataset and README]. <a href="https://github.com/aquiazores/dpwh-flood-control-analysis" target="_blank" rel="noopener noreferrer">https://github.com/aquiazores/dpwh-flood-control-analysis</a></li>
+          <li>aquilarozeusazores. (n.d.). <em>DPWH flood control projects – Philippines</em> [Data set]. Kaggle. <a href="https://www.kaggle.com/datasets/aquilarozeusazores/dpwh-flood-control-projects-philippines" target="_blank" rel="noopener noreferrer">https://www.kaggle.com/datasets/aquilarozeusazores/dpwh-flood-control-projects-philippines</a></li>
+          <li>bwandowando. (n.d.). <em>DPWH flood control projects</em> [Data set]. Kaggle. <a href="https://www.kaggle.com/datasets/bwandowando/dpwh-flood-control-projects" target="_blank" rel="noopener noreferrer">https://www.kaggle.com/datasets/bwandowando/dpwh-flood-control-projects</a></li>
+          <li>Journal News. (n.d.). <em>Tulfo wants cases filed vs ghost, substandard flood control contractors, erring DPWH contractors</em>. People's Journal. <a href="https://journalnews.com.ph/?p=319543" target="_blank" rel="noopener noreferrer">https://journalnews.com.ph/?p=319543</a></li>
+          <li>Philstar. (2025, August 11). <em>15 contractors corner P100 billion flood control projects, audit shows</em>. <a href="https://www.philstar.com/headlines/2025/08/11/2464733/15-contractors-corner-p100-billion-flood-control-projects-audit-shows" target="_blank" rel="noopener noreferrer">https://www.philstar.com/headlines/2025/08/11/2464733/15-contractors-corner-p100-billion-flood-control-projects-audit-shows</a></li>
+          <li>Presidential Communications Office. (2025). <em>PBBM: 20% of flood control projects worth P100B went to only 15 contractors</em>. <a href="https://pco.gov.ph/news_releases/pbbm-20-of-flood-control-projects-worth-p100b-went-to-only-15-contractors/" target="_blank" rel="noopener noreferrer">https://pco.gov.ph/news_releases/pbbm-20-of-flood-control-projects-worth-p100b-went-to-only-15-contractors/</a></li>
+        </ol>
+      </section>
     </div>
   </main>
 
