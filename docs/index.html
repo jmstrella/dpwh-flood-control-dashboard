@@ -3,52 +3,193 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>DPWH Flood Control Anomaly Dashboard (2018–2025)</title>
-  <link rel="icon" href="data:,">
+  <title>FlowWatch — DPWH Flood Control Monitoring Platform</title>
+  <meta name="description" content="FlowWatch: An independent public-interest platform for exploring DPWH flood control projects in the Philippines (2018–2025) and the research behind statistical project flags.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M14 2C8.9 2 5 5.9 5 11c0 6.4 9 15 9 15s9-8.6 9-15c0-5.1-3.9-9-9-9z' fill='%232b6cb0'/%3E%3Cpath d='M7.5 12.2c2.2-1.8 4.3-1.8 6.5 0s4.3 1.8 6.5 0' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='14' cy='8.5' r='2' fill='%23ffffff'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&family=Source+Serif+4:wght@600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
-  <a class="skip-link" href="#dashboard">Skip to dashboard</a>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
 
-  <header class="site-header">
-    <div class="site-header-inner">
-      <a class="wordmark" href="#dashboard">DPWH Flood Control Anomaly Dashboard</a>
-      <nav class="site-nav" aria-label="Sections">
-        <a href="#dashboard">Dashboard</a>
-        <a href="#sanity">Sanity check</a>
-        <a href="#contractors">Contractors</a>
-        <a href="#method">Method</a>
-        <a href="#eda">EDA findings</a>
-        <a href="#figures">Figures</a>
-        <a href="#references">References</a>
-      </nav>
-      <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Dark mode</button>
-    </div>
+  <header class="floating-nav-wrap">
+    <nav id="floating-nav" class="floating-nav" aria-label="Primary navigation">
+      <a href="#home" class="brand-lockup" data-nav-view="home" aria-label="FlowWatch Home">
+        <svg class="brand-mark" width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M14 2.5C9.2 2.5 5.5 6.2 5.5 11c0 6 8.5 14.2 8.5 14.2S22.5 17 22.5 11c0-4.8-3.7-8.5-8.5-8.5z" fill="#2b6cb0"/>
+          <path d="M8 12.4c2-1.6 4-1.6 6 0s4 1.6 6 0" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round"/>
+          <circle cx="14" cy="8.5" r="2" fill="#FFFFFF"/>
+        </svg>
+        <span class="brand-name"><span class="brand-flow">Flow</span><span class="brand-watch">Watch</span></span>
+      </a>
+
+      <button id="nav-menu-btn" class="nav-menu-btn" type="button" aria-expanded="false" aria-controls="nav-links">
+        <span id="nav-current-label">Home</span>
+        <svg class="nav-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <div id="nav-links" class="nav-links">
+        <a href="#home" data-nav-view="home" class="nav-pill is-active" aria-current="page">Home</a>
+        <a href="#explore" data-nav-view="explore" class="nav-pill">Explore</a>
+        <a href="#research" data-nav-view="research" class="nav-pill">Research</a>
+      </div>
+
+      <button id="theme-toggle" class="nav-theme-btn" type="button" aria-pressed="false" aria-label="Switch to dark mode" title="Toggle color theme">
+        <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" hidden>
+          <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </nav>
   </header>
 
-  <main class="page-main">
-    <section id="dashboard" class="dashboard-stage" aria-labelledby="dashboard-title">
-      <h1 id="dashboard-title" class="sr-only">DPWH Flood Control Anomaly Dashboard (2018–2025)</h1>
+  <main id="main-content" class="page-main">
+    <!-- VIEW 1: HOME -->
+    <section id="home" class="page-view home-view" data-view="home" aria-labelledby="home-title">
+      <div class="home-container">
+        <div class="home-hero-band">
+          <div class="home-hero">
+            <div class="home-hero-copy">
+              <div class="hero-identity">
+                <svg class="brand-mark-lg" width="38" height="38" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                  <path d="M14 2.5C9.2 2.5 5.5 6.2 5.5 11c0 6 8.5 14.2 8.5 14.2S22.5 17 22.5 11c0-4.8-3.7-8.5-8.5-8.5z" fill="#2b6cb0"/>
+                  <path d="M8 12.4c2-1.6 4-1.6 6 0s4 1.6 6 0" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round"/>
+                  <circle cx="14" cy="8.5" r="2" fill="#FFFFFF"/>
+                </svg>
+                <div>
+                  <p class="hero-brand-title"><span class="brand-flow">Flow</span><span class="brand-watch">Watch</span></p>
+                  <p class="hero-descriptor">An Independent Flood Control Project Monitoring Platform</p>
+                </div>
+              </div>
+
+              <h1 id="home-title" class="hero-headline">Making Flood Control Projects Visible.</h1>
+
+              <p class="hero-summary">
+                Explore flood control projects across the Philippines, examine project information, and discover patterns through an interactive map and research-based analysis.
+              </p>
+
+              <div class="hero-actions">
+                <a href="#explore" data-nav-view="explore" class="btn-primary">Explore Map</a>
+                <a href="#research" data-nav-view="research" class="btn-secondary btn-lg">Learn About the Research</a>
+              </div>
+            </div>
+
+            <figure class="home-hero-visual">
+              <div class="hero-map-plate">
+                <div class="hero-map-head">
+                  <span class="hero-map-label">Philippines Project Locations</span>
+                  <div class="hero-map-key" aria-hidden="true">
+                    <span class="hero-key-item"><span class="hero-dot hero-dot-water"></span> Within peer range</span>
+                    <span class="hero-key-item"><span class="hero-dot hero-dot-flag"></span> Flagged (2.4%)</span>
+                  </div>
+                </div>
+                <div class="hero-canvas-box">
+                  <canvas id="hero-ph-canvas" aria-label="Geographic visualization of 9,698 DPWH flood control project locations across the Philippine archipelago"></canvas>
+                </div>
+              </div>
+              <figcaption class="hero-fig-caption">
+                Recorded locations of 9,698 completed DPWH flood-control projects (2018–2025) plotted from project latitude and longitude coordinates.
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div class="home-capabilities" aria-labelledby="home-capabilities-title">
+          <div class="home-cap-intro">
+            <h2 id="home-capabilities-title">Tracking Projects. Understanding Impact.</h2>
+            <p>
+              Public infrastructure records are often published as large tables without geographic context or baseline comparisons. FlowWatch brings together completed DPWH flood-control contracts from 2018 to 2025 so citizens, students, researchers, and journalists can inspect individual projects alongside peer comparisons of cost, duration, and approved budgets.
+            </p>
+            <p class="home-caveat-note">
+              Flags are statistical, not findings of wrongdoing. There are no ground-truth labels. A flag can come from a data-entry error, a scope reduction, a very aggressive bid, or ordinary variation.
+            </p>
+          </div>
+
+          <div class="home-cap-list">
+            <article class="cap-row">
+              <h3>What FlowWatch Does</h3>
+              <p>
+                Maps completed DPWH flood-control projects across all 16 regions and highlights contracts whose cost ratio, budget, or cost per day diverges statistically from peers of the same work type.
+              </p>
+            </article>
+
+            <article class="cap-row">
+              <h3>Explore the Map</h3>
+              <p>
+                Discover all 9,698 scored projects (plus 157 unscored clustered or multi-year contracts) with interactive clustering, exact coordinate unstacking, sensitivity tuning, and project inspection panels.
+              </p>
+              <a href="#explore" data-nav-view="explore" class="cap-link">Open interactive map</a>
+            </article>
+
+            <article class="cap-row">
+              <h3>About the Research</h3>
+              <p>
+                Review the full exploratory data analysis, cleaning methodology, feature selection rationale, validation sanity checks, post-hoc contractor context, all 17 paper figures, and dataset limitations.
+              </p>
+              <a href="#research" data-nav-view="research" class="cap-link">Read the research</a>
+            </article>
+          </div>
+        </div>
+      </div>
+
+      <footer class="site-footer">
+        <div class="site-footer-inner">
+          <div class="footer-brand-col">
+            <div class="footer-brand-row">
+              <svg width="22" height="22" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                <path d="M14 2.5C9.2 2.5 5.5 6.2 5.5 11c0 6 8.5 14.2 8.5 14.2S22.5 17 22.5 11c0-4.8-3.7-8.5-8.5-8.5z" fill="#2b6cb0"/>
+                <path d="M8 12.4c2-1.6 4-1.6 6 0s4 1.6 6 0" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round"/>
+                <circle cx="14" cy="8.5" r="2" fill="#FFFFFF"/>
+              </svg>
+              <span class="footer-brand-name"><span class="brand-flow">Flow</span><span class="brand-watch">Watch</span></span>
+            </div>
+            <p class="footer-tagline">An Independent Flood Control Project Monitoring Platform — Tracking Projects. Understanding Impact.</p>
+          </div>
+
+          <div class="footer-meta-col">
+            <p>
+              Data sources: Kaggle "DPWH Flood Control Projects" (bwandowando). Completed projects only (2018–2025); no physical scope data or ground-truth labels.
+            </p>
+            <p>
+              Repository: [[TODO: GitHub repo link]]<br>
+              Authors: [[TODO: authors]]
+            </p>
+          </div>
+        </div>
+      </footer>
+    </section>
+
+    <!-- VIEW 2: EXPLORE (FULL-SCREEN INTERACTIVE MAP) -->
+    <section id="explore" class="page-view dashboard-stage" data-view="explore" aria-labelledby="explore-title" hidden>
+      <h1 id="explore-title" class="sr-only">Explore DPWH Flood Control Projects Map (2018–2025)</h1>
 
       <div id="map-canvas" class="map-canvas" role="region" aria-label="Interactive map of DPWH flood control projects"></div>
 
-      <button id="mobile-filters-btn" class="floating-panel mobile-filters-btn" type="button" aria-expanded="false" aria-controls="controls-rail">
+      <button id="mobile-filters-btn" class="floating-panel filters-restore-btn" type="button" aria-expanded="false" aria-controls="controls-rail">
         Filters
       </button>
 
       <aside id="controls-rail" class="floating-panel controls-rail" aria-label="Sensitivity and project filters">
         <div class="floating-panel-bar">
-          <span id="showing-count" class="showing-count num" aria-live="polite">Loading projects…</span>
+          <div class="panel-overview-head">
+            <span class="panel-section-label">Project Overview</span>
+            <span id="showing-count" class="showing-count num" aria-live="polite">Loading projects…</span>
+            <span id="flagged-summary-line" class="flagged-subline num"></span>
+          </div>
           <button id="collapse-filters-btn" class="btn-secondary btn-compact" type="button" aria-expanded="true" aria-controls="filters-body">Hide</button>
         </div>
 
         <div id="filters-body" class="filters-body">
           <div class="filter-group">
-            <span class="filter-label">Show</span>
+            <span class="panel-section-label">Flag Status</span>
             <div class="segmented-group" role="group" aria-label="Show projects">
               <button type="button" class="seg-btn is-active" data-show-mode="all" aria-pressed="true">All</button>
               <button type="button" class="seg-btn" data-show-mode="flagged" aria-pressed="false">Flagged</button>
@@ -58,23 +199,15 @@
 
           <div class="gauge-block">
             <div class="gauge-header">
-              <label for="sensitivity-slider">Flag threshold per type</label>
-              <output id="sensitivity-readout" for="sensitivity-slider" class="num">2.4%</output>
+              <label for="sensitivity-slider" class="panel-section-label">Flag Threshold per Type</label>
+              <output id="sensitivity-readout" for="sensitivity-slider" class="gauge-badge num">2.4%</output>
             </div>
 
             <div class="flood-gauge" data-testid="flood-gauge">
-              <div class="gauge-column" aria-hidden="true">
-                <div class="gauge-well">
-                  <div id="gauge-water" class="gauge-water"></div>
-                </div>
-                <div class="gauge-ruler">
-                  <span class="gauge-mark" style="bottom: 100%;">3%</span>
-                  <span class="gauge-mark gauge-mark-ref" style="bottom: 70%;">2.4% (paper's extreme share)</span>
-                  <span class="gauge-mark" style="bottom: 50%;">2%</span>
-                  <span class="gauge-mark" style="bottom: 0%;">1%</span>
-                </div>
+              <div class="gauge-well" aria-hidden="true">
+                <div id="gauge-water" class="gauge-water"></div>
               </div>
-
+              <span id="gauge-thumb" class="gauge-thumb" aria-hidden="true"></span>
               <input
                 id="sensitivity-slider"
                 class="gauge-input"
@@ -89,50 +222,79 @@
                 aria-valuenow="2.4"
                 aria-valuetext="2.4 percent per project type"
               >
+              <div class="gauge-ruler" aria-hidden="true">
+                <span class="gauge-mark" style="left: 0%;">1%</span>
+                <span class="gauge-mark" style="left: 50%;">2%</span>
+                <span class="gauge-mark gauge-mark-ref" style="left: 70%;">2.4% (paper's extreme share)</span>
+                <span class="gauge-mark" style="left: 100%;">3%</span>
+              </div>
             </div>
           </div>
 
-          <form id="filter-form" class="filter-form" novalidate>
-            <div class="filter-group">
-              <label for="filter-region">Region</label>
-              <select id="filter-region" name="region">
-                <option value="">All regions</option>
-              </select>
-            </div>
+          <details id="more-filters-details" class="more-filters-details">
+            <summary>More filters</summary>
+            <form id="filter-form" class="filter-form" novalidate>
+              <div class="filter-section">
+                <p class="panel-section-label">Geographic Filters</p>
+                <div class="filter-group">
+                  <label for="filter-region">Region</label>
+                  <select id="filter-region" name="region">
+                    <option value="">All regions</option>
+                  </select>
+                </div>
 
-            <div class="filter-group">
-              <label for="filter-type">Project type</label>
-              <select id="filter-type" name="type">
-                <option value="">All project types</option>
-              </select>
-            </div>
+                <div class="filter-group">
+                  <label for="filter-province">Province</label>
+                  <select id="filter-province" name="province">
+                    <option value="">All provinces</option>
+                  </select>
+                </div>
 
-            <div class="filter-group">
-              <label for="filter-year">Funding year</label>
-              <select id="filter-year" name="fundingYear">
-                <option value="">All years</option>
-              </select>
-            </div>
+                <div class="filter-group">
+                  <label for="filter-municipality">Municipality or city</label>
+                  <select id="filter-municipality" name="municipality">
+                    <option value="">All municipalities</option>
+                  </select>
+                </div>
+              </div>
 
-            <div class="filter-checks">
-              <label class="checkbox-label">
-                <input id="filter-abc-standard" type="checkbox" name="abcStandardOnly">
-                <span>ABC at a standard value only</span>
-              </label>
-              <label class="checkbox-label">
-                <input id="filter-low-confidence" type="checkbox" name="includeLowConfidence" checked>
-                <span>Include low-confidence types</span>
-              </label>
-              <label class="checkbox-label">
-                <input id="toggle-excluded" type="checkbox">
-                <span>Show 157 projects without a project-level ABC (not scored)</span>
-              </label>
-            </div>
+              <div class="filter-section">
+                <p class="panel-section-label">Project Filters</p>
+                <div class="filter-group">
+                  <label for="filter-type">Project type</label>
+                  <select id="filter-type" name="type">
+                    <option value="">All project types</option>
+                  </select>
+                </div>
 
-            <div class="filter-actions">
-              <button id="filter-reset" class="btn-secondary" type="button">Reset</button>
-            </div>
-          </form>
+                <div class="filter-group">
+                  <label for="filter-year">Funding year</label>
+                  <select id="filter-year" name="fundingYear">
+                    <option value="">All years</option>
+                  </select>
+                </div>
+
+                <div class="filter-checks">
+                  <label class="checkbox-label">
+                    <input id="filter-abc-standard" type="checkbox" name="abcStandardOnly">
+                    <span>ABC at a standard value only</span>
+                  </label>
+                  <label class="checkbox-label">
+                    <input id="filter-low-confidence" type="checkbox" name="includeLowConfidence" checked>
+                    <span>Include low-confidence types</span>
+                  </label>
+                  <label class="checkbox-label">
+                    <input id="toggle-excluded" type="checkbox">
+                    <span>Show 157 projects without a project-level ABC (not scored)</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="filter-actions">
+                <button id="filter-reset" class="btn-secondary" type="button">Reset filters</button>
+              </div>
+            </form>
+          </details>
         </div>
       </aside>
 
@@ -143,17 +305,25 @@
         <button id="flagged-drawer-btn" class="ctrl-btn ctrl-btn-text" type="button" aria-expanded="false" aria-controls="flagged-drawer">Flagged list</button>
       </div>
 
-      <div class="floating-panel map-legend-card" aria-label="Map legend and disclaimer">
-        <div class="map-legend">
-          <span class="legend-item"><span class="legend-swatch swatch-flagged" aria-hidden="true"></span> Flagged</span>
-          <span class="legend-item"><span class="legend-swatch swatch-lowconf" aria-hidden="true"></span> Low-confidence flag</span>
-          <span class="legend-item"><span class="legend-swatch swatch-scored" aria-hidden="true"></span> Not flagged</span>
-          <span class="legend-item"><span class="legend-swatch swatch-cluster-flagged" aria-hidden="true"></span> Cluster with flags</span>
-          <span class="legend-item"><span class="legend-swatch swatch-selected" aria-hidden="true"></span> Selected</span>
-          <span class="legend-item"><span class="legend-swatch swatch-excluded" aria-hidden="true"></span> Not scored (157)</span>
+      <div class="map-bottom-left">
+        <div id="legend-popover" class="floating-panel legend-popover" role="region" aria-label="Map legend" hidden>
+          <div class="legend-popover-bar">
+            <span class="panel-title">Legend</span>
+            <button id="legend-close-btn" class="btn-secondary btn-compact" type="button">Hide</button>
+          </div>
+          <div class="map-legend">
+            <span class="legend-item"><span class="legend-swatch swatch-flagged" aria-hidden="true"></span> Flagged</span>
+            <span class="legend-item"><span class="legend-swatch swatch-lowconf" aria-hidden="true"></span> Low-confidence flag</span>
+            <span class="legend-item"><span class="legend-swatch swatch-scored" aria-hidden="true"></span> Not flagged</span>
+            <span class="legend-item"><span class="legend-swatch swatch-cluster-flagged" aria-hidden="true"></span> Cluster with flags</span>
+            <span class="legend-item"><span class="legend-swatch swatch-selected" aria-hidden="true"></span> Selected</span>
+            <span class="legend-item"><span class="legend-swatch swatch-excluded" aria-hidden="true"></span> Not scored (157)</span>
+          </div>
         </div>
-        <div class="map-caveat-bar">
-          <span>Flags are statistical, not findings of wrongdoing.</span>
+
+        <div class="floating-panel map-status-chip">
+          <button id="legend-chip-btn" class="btn-secondary btn-compact" type="button" aria-expanded="false" aria-controls="legend-popover">Legend</button>
+          <span class="map-caveat-inline">Flags are statistical, not findings of wrongdoing.</span>
           <button id="caveat-more-btn" class="link-btn" type="button" aria-haspopup="dialog">More</button>
         </div>
       </div>
@@ -173,260 +343,325 @@
       <dialog id="caveat-dialog" class="figure-dialog" aria-labelledby="caveat-dialog-title">
         <div class="figure-dialog-bar">
           <span id="caveat-dialog-title" class="figure-dialog-title">Statistical notice and dataset limits</span>
-          <button id="caveat-dialog-close" class="btn-secondary" type="button">Close</button>
+          <button id="caveat-dialog-close" class="btn-secondary btn-compact" type="button">Close</button>
         </div>
         <p>Flags are statistical, not findings of wrongdoing. There are no ground-truth labels. A flag can come from a data-entry error, a scope reduction, a very aggressive bid, or ordinary variation.</p>
         <p>Prototype scoring following paper Section 8; not reported in the paper; no ground-truth labels exist. The dataset covers completed projects only and has no physical scope data. Coordinates are dense around Metro Manila and Central Luzon; zoom or click clusters to inspect individual projects.</p>
+        <p><a id="caveat-method-link" href="#method">Read full methodology and validation</a></p>
       </dialog>
     </section>
 
-    <div class="reading-column">
-      <section id="sanity" class="report-section" aria-labelledby="sanity-title">
-        <h2 id="sanity-title">Do the flags make sense?</h2>
-        <p>
-          Without labeled irregular cases, flags are checked against regional and project-type baselines. Regions V and IX are expected to be over-represented given their extreme-variance rates in the EDA, and the evaluation should verify that flags are not simply a proxy for region.
-        </p>
+    <!-- VIEW 3: RESEARCH -->
+    <section id="research" class="page-view research-shell" data-view="research" aria-labelledby="research-title" hidden>
+      <div class="research-layout">
+        <aside class="research-toc" aria-label="Research sections">
+          <p class="research-toc-title">Research</p>
+          <nav class="research-toc-nav">
+            <a href="#about" data-research-link="about" class="toc-link is-active">About the Project</a>
+            <a href="#method" data-research-link="method" class="toc-link">Methodology</a>
+            <a href="#findings" data-research-link="findings" class="toc-link">Findings and EDA</a>
+            <a href="#sanity" data-research-link="sanity" class="toc-link">Sanity Checks</a>
+            <a href="#contractors" data-research-link="contractors" class="toc-link">Contractor Analysis</a>
+            <a href="#figures" data-research-link="figures" class="toc-link">Figures</a>
+            <a href="#references" data-research-link="references" class="toc-link">References</a>
+          </nav>
+        </aside>
 
-        <h3>Flag rate by region vs. share of all projects (at <span id="sanity-t-region" class="num">2.4</span>% per type)</h3>
-        <div class="chart-wrap chart-wrap-tall">
-          <canvas id="sanity-region-chart" aria-label="Grouped bar chart comparing each region's flag rate with its share of all 9,698 projects"></canvas>
+        <div class="reading-column">
+          <header class="research-header">
+            <h1 id="research-title">Exploratory Data Analysis &amp; Anomaly Methodology</h1>
+            <p class="research-subtitle">
+              Supporting research for DPWH Flood Control Projects in the Philippines (2018–2025). Analytical flags identify statistically unusual contracts relative to peer projects of the same type—never findings of wrongdoing.
+            </p>
+          </header>
+
+          <section id="about" class="report-section" aria-labelledby="about-title">
+            <h2 id="about-title">About the Project</h2>
+            <p>
+              Flood-control spending by the Department of Public Works and Highways (DPWH) has drawn intense public scrutiny over contractor concentration and questionable projects. This study presents an exploratory data analysis of <span class="num">9,855</span> public DPWH flood-control contracts, of which <span class="num">9,698</span> have a usable approved budget (<span class="num">₱541.6 billion</span> in total contract value), paired with prototype stratified Isolation Forest scoring using scope-invariant ratio features.
+            </p>
+            <p>
+              Project records contain no physical scope measurements (length, area, or volume), so projects of different sizes and structural types cannot be evaluated fairly on contract cost alone. The analysis establishes empirical baselines across regions, years, and project types before ranking statistical outliers within each work type.
+            </p>
+
+            <dl class="method-meta-list about-meta">
+              <dt>Data sources</dt>
+              <dd>Kaggle "DPWH Flood Control Projects" (bwandowando); cleaned derivative from aquiazores (2026).</dd>
+              <dt>Repository</dt>
+              <dd>[[TODO: GitHub repo link]]</dd>
+              <dt>Authors</dt>
+              <dd>[[TODO: authors]]</dd>
+              <dt>Course &amp; school</dt>
+              <dd>[[TODO: course name]] — [[TODO: school]]</dd>
+              <dt>Adviser</dt>
+              <dd>[[TODO: adviser]]</dd>
+            </dl>
+          </section>
+
+          <section id="method" class="report-section" aria-labelledby="method-title">
+            <h2 id="method-title">Methodology</h2>
+
+            <h3>Cleaning summary</h3>
+            <p>
+              The raw DPWH dataset (<span class="num">9,855</span> rows, <span class="num">22</span> columns) yields an analysis table of <span class="num">9,698</span> rows and <span class="num">25</span> columns (<span class="num">22</span> raw fields plus <code>CostVariance</code>, <code>CostVariancePct</code>, and <code>ProjectDurationDays</code>). A total of <span class="num">157</span> rows (<span class="num">1.6%</span>) have no project-level ABC — <span class="num">129</span> labeled <code>Clustered with Contract ID …</code> and <span class="num">28</span> labeled <code>MYCA with Project ID …</code> — and are excluded from cost-variance scoring while remaining toggleable on the map as "No ABC available." In the raw file, <span class="num">666</span> missing <code>Municipality</code> values (<span class="num">6.8%</span>) were filled with <code>"Unknown"</code> (<span class="num">621</span> remain in the analysis table), and zero duplicate <code>ProjectId</code> or <code>ContractId</code> rows remain after exclusion.
+            </p>
+
+            <h3>Sensitivity threshold and flag explanations</h3>
+            <p>
+              Each project is scored within its stratum and assigned <code>scorePctInType</code> (<span class="num">0</span> to <span class="num">100</span>, <span class="num">1</span> decimal; higher means more unusual within that stratum; the score is not a probability). Adjusting the threshold <code>t</code> between <span class="num">1.0%</span> and <span class="num">3.0%</span> (default <span class="num">2.4%</span>, matching the paper's extreme-variance share) flags projects where <code>scorePctInType &gt;= 100 - t</code>. Flag explanations are built from fixed templates using within-stratum percentile ranks for cost ratio, duration, and contract cost, plus cost per day as a multiple of the type median. SHAP values are not used.
+            </p>
+
+            <h3>Standard-ABC rule</h3>
+            <p>
+              Approved budgets are heavily standardized: exactly <span class="num">₱49,000,000</span> for <span class="num">797</span> projects and <span class="num">₱96,500,000</span> for <span class="num">678</span> projects, with about <span class="num">19%</span> of all ABCs between <span class="num">₱48M</span> and <span class="num">₱50M</span>. Projects whose ABC equals exactly <span class="num">₱49,000,000</span> or <span class="num">₱96,500,000</span> carry the <code>standard ABC</code> tag so bid discounts are read relative to a standard ceiling rather than a custom engineering estimate.
+            </p>
+
+            <details class="report-details">
+              <summary>Feature selection table (paper Section 8.1)</summary>
+              <div class="table-scroll">
+                <table class="plain-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Role</th>
+                      <th scope="col">Fields</th>
+                      <th scope="col">Reason (paper Section 8.1)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Core modeling features</td>
+                      <td><code>cost_ratio</code> (<code>ContractCost / ABC</code>), <code>log_cost</code>, <code>log_duration</code>, <code>cpd_rel</code> (cost per day / type median)</td>
+                      <td>Scale-free ratios and logs address skew and the roughly fivefold cost-per-day gap across project types.</td>
+                    </tr>
+                    <tr>
+                      <td>Context / filter only</td>
+                      <td><code>Region</code>, <code>Province</code>, <code>Municipality</code>, <code>MainIsland</code>, coordinates</td>
+                      <td>Used for map filters and geographic context; never passed as model inputs.</td>
+                    </tr>
+                    <tr>
+                      <td>Use with care (left off)</td>
+                      <td><code>ContractorCount</code>, <code>FundingYear</code></td>
+                      <td>Count correlates with cost (Spearman ρ = <span class="num">0.26</span>); year is confounded by right-censoring and thin early cohorts.</td>
+                    </tr>
+                    <tr>
+                      <td>Dropped from model</td>
+                      <td><code>ProjectId</code>, <code>ContractId</code>, <code>ProjectName</code>, <code>LegislativeDistrict</code>, provincial capital fields, <code>CostVariance</code> (₱)</td>
+                      <td>Identifiers, free text, geographic duplicates, or scale-dependent peso variance.</td>
+                    </tr>
+                    <tr>
+                      <td>Not used as a feature</td>
+                      <td><code>Contractor</code></td>
+                      <td><span class="num">48%</span> of contractor strings have a single project; standardized post hoc for descriptive ranking only.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+
+            <details class="report-details">
+              <summary>Model strata and settings (9 strata, 9,698 projects)</summary>
+              <div id="method-model-info">
+                <p class="placeholder-note">Loading model metadata…</p>
+              </div>
+            </details>
+
+            <h3>Limitations (paper Section 9)</h3>
+            <ul>
+              <li>Completed projects only: conclusions cannot be drawn about unfinished or ghost projects.</li>
+              <li>No physical scope data (length, area, volume) and no ground-truth labels: "unusual" means statistically unusual only, not irregular or improper.</li>
+              <li><span class="num">157</span> clustered and MYCA projects (<span class="num">1.6%</span>) lack a project-level ABC and are excluded from scoring.</li>
+              <li>Cleaning rules were reconstructed from a published derivative (aquiazores, 2026) and verified against the raw file.</li>
+              <li>Contractor names are not entity-resolved; concentration and ranking counts are approximate.</li>
+              <li>Year and duration trends are affected by right-censoring and small cohorts (<span class="num">2018–2020</span>, <span class="num">2025</span>).</li>
+              <li>Statistical significance is inflated by sample size; effect sizes are small relative to within-group spread.</li>
+              <li>Descriptive differences between regions or contractors are not evidence of misconduct.</li>
+            </ul>
+
+            <h3>What this platform is not</h3>
+            <ul>
+              <li>Not an investigation, audit, or finding of wrongdoing, fraud, or corruption.</li>
+              <li>Not a supervised classifier: no ground-truth labels exist, so accuracy, precision, and recall cannot be computed.</li>
+              <li>Not a complete register of ongoing or unfinished flood-control works.</li>
+              <li>Not directly comparable to press claims about "15 contractors / ₱100B" (different ranking basis, scope, and un-resolved contractor names).</li>
+            </ul>
+          </section>
+
+          <section id="findings" class="report-section" aria-labelledby="findings-title">
+            <h2 id="findings-title">Findings and Exploratory Data Analysis</h2>
+
+            <div id="eda">
+              <h3>Eight key findings (paper Section 7)</h3>
+              <div class="eda-findings">
+                <p><span class="num">1.</span> <strong>Awards cluster at the ABC ceiling.</strong> The median cost variance is ≈ <span class="num">0%</span>; <span class="num">73.9%</span> of projects are under, <span class="num">18.2%</span> exactly at, and <span class="num">7.9%</span> above the ABC. Cost overruns relative to the ABC are essentially absent (max <span class="num">+7.7%</span>).</p>
+                <p><span class="num">2.</span> <strong>Anomaly-relevant behavior lives in a thin left tail.</strong> <span class="num">235</span> projects (<span class="num">2.4%</span>) are extreme, nearly all deep under-bids, and the three largest are in Albay (Region V) with <span class="num">−89%</span> to <span class="num">−98%</span> variance. These need verification: they may be data-entry errors, scope reductions or genuinely aggressive bids.</p>
+                <p><span class="num">3.</span> <strong>Region matters most for cost variance.</strong> It is the strongest differentiator (H = <span class="num">659</span>), with very different exact-ABC rates (<span class="num">0.8%</span> to <span class="num">48%</span>) and over-ABC rates (<span class="num">0.3%</span> to <span class="num">24.8%</span>). NCR is the only region whose <em>typical</em> project is below the ABC (median <span class="num">−1.5%</span>).</p>
+                <p><span class="num">4.</span> <strong>Project type drives cost and cost-per-day, not variance.</strong> Median cost-per-day is ≈ <span class="num">₱60k</span> for drainage vs ≈ <span class="num">₱217–306k</span> for other structures. Without stratification, project type would be mistaken for abnormality.</p>
+                <p><span class="num">5.</span> <strong>The ABC is standardized.</strong> About one in five ABCs sits at <span class="num">₱48–50M</span>, with spikes at exactly <span class="num">₱49M</span> and <span class="num">₱96.5M</span>. Cost variance therefore measures the bid discount from a standard ceiling, not a deviation from a project-specific estimate.</p>
+                <p><span class="num">6.</span> <strong>Data are heavily imbalanced</strong> by type (<span class="num">64.5%</span> in one class; <span class="num">10</span> types total <span class="num">78</span> rows), by year (<span class="num">93%</span> in <span class="num">2022–2024</span>) and by contractor (<span class="num">48%</span> of contractors have one project).</p>
+                <p><span class="num">7.</span> <strong>Time trends are unreliable.</strong> Rising award closeness to the ABC and shrinking durations from <span class="num">2021</span> to <span class="num">2024</span> are confounded by right-censoring and the thin early years.</p>
+                <p><span class="num">8.</span> <strong>Contract value is concentrated but not extremely so in this dataset.</strong> The top <span class="num">15</span> contractors hold <span class="num">13.6%</span> of the value, and no single contractor holds more than about <span class="num">1.5%</span>.</p>
+              </div>
+
+              <h3>Cost variance distribution (log scale)</h3>
+              <div class="eda-chart-wrap eda-chart-med">
+                <canvas id="eda-variance-chart" aria-label="Histogram of cost variance percentage with logarithmic y-axis"></canvas>
+              </div>
+              <p class="chart-caption">
+                Distribution of cost variance across <span class="num">9,698</span> projects (5-point bins below <span class="num">−10%</span>, 0.25-point bins from <span class="num">−10%</span> to <span class="num">+8%</span>; extreme tail below <span class="num">−10%</span> or above <span class="num">+5%</span> in Flag red). Conclusion: the distribution is a spike at zero with a one-sided left tail, where about <span class="num">82%</span> of projects fall between <span class="num">0%</span> and <span class="num">−3%</span>, only <span class="num">7.9%</span> are above the ABC, and <span class="num">234</span> projects (<span class="num">2.4%</span>) are more than <span class="num">10%</span> below it.
+              </p>
+
+              <details id="eda-more-details" class="report-details">
+                <summary>More exploratory charts and 16-region summary table (4 charts, 16 regions)</summary>
+
+                <h3>Projects by project type</h3>
+                <div class="eda-chart-wrap eda-chart-med">
+                  <canvas id="eda-type-chart" aria-label="Bar chart of projects by project type"></canvas>
+                </div>
+                <p class="chart-caption">
+                  Project counts for the eight major types plus the <span class="num">10</span> minor types pooled as "Other". Conclusion: one type (Flood Mitigation Structure) accounts for <span class="num">64.5%</span> of rows, eight types have at least <span class="num">100</span> projects, and the other ten together have only <span class="num">78</span>.
+                </p>
+
+                <h3>Projects by funding year</h3>
+                <div class="eda-chart-wrap eda-chart-short">
+                  <canvas id="eda-year-chart" aria-label="Bar chart of projects by funding year from 2018 to 2025"></canvas>
+                </div>
+                <p class="chart-caption">
+                  Project counts by funding year (<span class="num">2018–2025</span>). Conclusion: <span class="num">2022–2024</span> hold <span class="num">93%</span> of projects (<span class="num">9,043</span> of <span class="num">9,698</span>) and <span class="num">2021</span> adds another <span class="num">6%</span>, whereas <span class="num">2018–2020</span> and <span class="num">2025</span> have only <span class="num">3–35</span> projects each.
+                </p>
+
+                <h3>Projects by region</h3>
+                <div class="eda-chart-wrap eda-chart-tall">
+                  <canvas id="eda-region-chart" aria-label="Bar chart of projects across all 16 regions"></canvas>
+                </div>
+                <p class="chart-caption">
+                  Project counts across all <span class="num">16</span> regions. Conclusion: Region III is the largest (<span class="num">1,617</span> projects, <span class="num">16.7%</span> of the total and <span class="num">18.1%</span> of contract value), followed by NCR (<span class="num">1,057</span>), and Luzon holds <span class="num">67.8%</span> of all projects while Region IX is the smallest with <span class="num">132</span> projects.
+                </p>
+
+                <h3>Median cost per day by project type</h3>
+                <div class="eda-chart-wrap eda-chart-med">
+                  <canvas id="eda-cpd-chart" aria-label="Bar chart of median contract cost per day by project type"></canvas>
+                </div>
+                <p class="chart-caption">
+                  Median cost per day across project types (₱). Conclusion: median cost-per-day is about <span class="num">₱60k</span> for drainage and <span class="num">₱74k</span> for drainage rehabilitation, versus about <span class="num">₱217k</span> for flood-mitigation structures, <span class="num">₱234k</span> for revetments, <span class="num">₱269k</span> for slope protection and <span class="num">₱289–306k</span> for dikes and facilities.
+                </p>
+
+                <h3>Regional summary table</h3>
+                <p class="chart-caption">
+                  Caution: regional rates for small regions, such as Region IX's <span class="num">12.9%</span> extreme-variance share across <span class="num">132</span> projects, rest on few observations and should be read cautiously.
+                </p>
+                <div id="eda-region-table">
+                  <p class="placeholder-note">Loading regional summary…</p>
+                </div>
+              </details>
+            </div>
+          </section>
+
+          <section id="sanity" class="report-section" aria-labelledby="sanity-title">
+            <h2 id="sanity-title">Sanity Checks and Validation</h2>
+            <p>
+              Without labeled irregular cases, flags are checked against regional and project-type baselines. Regions V and IX are expected to be over-represented given their extreme-variance rates in the EDA, and the evaluation should verify that flags are not simply a proxy for region.
+            </p>
+            <div id="sanity-overlap"></div>
+            <p class="sanity-statement">
+              There are no ground-truth labels, so accuracy, precision, and recall cannot be computed.
+            </p>
+
+            <details id="sanity-charts-details" class="report-details">
+              <summary>Validation charts and tables (flag rate by region and project type)</summary>
+              <h3>Flag rate by region vs. share of all projects (at <span id="sanity-t-region" class="num">2.4</span>% per type)</h3>
+              <div class="chart-wrap chart-wrap-tall">
+                <canvas id="sanity-region-chart" aria-label="Grouped bar chart comparing each region's flag rate with its share of all 9,698 projects"></canvas>
+              </div>
+              <p id="sanity-region-caption" class="chart-caption">
+                Each region's percentage of projects flagged at the current threshold compared with its share of all 9,698 scored projects.
+              </p>
+              <details id="sanity-region-details" class="table-details">
+                <summary>View regional data table</summary>
+                <div id="sanity-region-table" class="table-scroll"></div>
+              </details>
+
+              <h3>Flags by project type (at <span id="sanity-t-type" class="num">2.4</span>% per type)</h3>
+              <div class="chart-wrap chart-wrap-med">
+                <canvas id="sanity-type-chart" aria-label="Bar chart of flag rate by project type stratum"></canvas>
+              </div>
+              <p class="chart-caption">
+                Flags are ranked within each type, so every type gets about the same flag rate by design. This chart shows the design, not a finding.
+              </p>
+              <details id="sanity-type-details" class="table-details">
+                <summary>View project-type data table</summary>
+                <div id="sanity-type-table" class="table-scroll"></div>
+              </details>
+            </details>
+          </section>
+
+          <section id="contractors" class="report-section" aria-labelledby="contractors-title">
+            <h2 id="contractors-title">Contractor Analysis</h2>
+            <details id="contractors-details" class="report-details">
+              <summary>Contractor ranking, post hoc (descriptive only; not a model feature)</summary>
+              <div id="contractors-body">
+                <p class="placeholder-note">Loading contractor summary…</p>
+              </div>
+            </details>
+          </section>
+
+          <section id="figures" class="report-section" aria-labelledby="figures-title">
+            <h2 id="figures-title">Figures</h2>
+            <details id="figures-details" class="report-details">
+              <summary>See all paper figures (17 EDA figures in paper order)</summary>
+              <p class="section-note">
+                Select any figure to enlarge it, or expand the notes beneath each figure for what it answers, its conclusion, and its implication.
+              </p>
+              <div id="figures-list"></div>
+            </details>
+            <dialog id="figure-dialog" class="figure-dialog" aria-labelledby="figure-dialog-caption">
+              <div class="figure-dialog-bar">
+                <span id="figure-dialog-caption" class="figure-dialog-title"></span>
+                <button id="figure-dialog-close" class="btn-secondary btn-compact" type="button">Close</button>
+              </div>
+              <div class="figure-plate">
+                <img id="figure-dialog-img" src="" alt="">
+              </div>
+            </dialog>
+          </section>
+
+          <section id="references" class="report-section" aria-labelledby="references-title">
+            <h2 id="references-title">References</h2>
+            <details id="references-details" class="report-details" open>
+              <summary>6 sources from paper Section 10</summary>
+              <ol class="ref-list">
+                <li>aquiazores. (2026). <em>DPWH flood control projects — cost variance analysis (2021–2024)</em> [GitHub repository; cleaning notebook, cleaned dataset and README]. <a href="https://github.com/aquiazores/dpwh-flood-control-analysis" target="_blank" rel="noopener noreferrer">https://github.com/aquiazores/dpwh-flood-control-analysis</a></li>
+                <li>aquilarozeusazores. (n.d.). <em>DPWH flood control projects – Philippines</em> [Data set]. Kaggle. <a href="https://www.kaggle.com/datasets/aquilarozeusazores/dpwh-flood-control-projects-philippines" target="_blank" rel="noopener noreferrer">https://www.kaggle.com/datasets/aquilarozeusazores/dpwh-flood-control-projects-philippines</a></li>
+                <li>bwandowando. (n.d.). <em>DPWH flood control projects</em> [Data set]. Kaggle. <a href="https://www.kaggle.com/datasets/bwandowando/dpwh-flood-control-projects" target="_blank" rel="noopener noreferrer">https://www.kaggle.com/datasets/bwandowando/dpwh-flood-control-projects</a></li>
+                <li>Journal News. (n.d.). <em>Tulfo wants cases filed vs ghost, substandard flood control contractors, erring DPWH contractors</em>. People's Journal. <a href="https://journalnews.com.ph/?p=319543" target="_blank" rel="noopener noreferrer">https://journalnews.com.ph/?p=319543</a></li>
+                <li>Philstar. (2025, August 11). <em>15 contractors corner P100 billion flood control projects, audit shows</em>. <a href="https://www.philstar.com/headlines/2025/08/11/2464733/15-contractors-corner-p100-billion-flood-control-projects-audit-shows" target="_blank" rel="noopener noreferrer">https://www.philstar.com/headlines/2025/08/11/2464733/15-contractors-corner-p100-billion-flood-control-projects-audit-shows</a></li>
+                <li>Presidential Communications Office. (2025). <em>PBBM: 20% of flood control projects worth P100B went to only 15 contractors</em>. <a href="https://pco.gov.ph/news_releases/pbbm-20-of-flood-control-projects-worth-p100b-went-to-only-15-contractors/" target="_blank" rel="noopener noreferrer">https://pco.gov.ph/news_releases/pbbm-20-of-flood-control-projects-worth-p100b-went-to-only-15-contractors/</a></li>
+              </ol>
+            </details>
+          </section>
         </div>
-        <p id="sanity-region-caption" class="chart-caption">
-          Each region's percentage of projects flagged at the current threshold compared with its share of all 9,698 scored projects.
-        </p>
-        <details id="sanity-region-details" class="table-details">
-          <summary>View regional data table</summary>
-          <div id="sanity-region-table" class="table-scroll"></div>
-        </details>
+      </div>
 
-        <h3>Flags by project type (at <span id="sanity-t-type" class="num">2.4</span>% per type)</h3>
-        <div class="chart-wrap chart-wrap-med">
-          <canvas id="sanity-type-chart" aria-label="Bar chart of flag rate by project type stratum"></canvas>
-        </div>
-        <p class="chart-caption">
-          Flags are ranked within each type, so every type gets about the same flag rate by design. This chart shows the design, not a finding.
-        </p>
-        <details id="sanity-type-details" class="table-details">
-          <summary>View project-type data table</summary>
-          <div id="sanity-type-table" class="table-scroll"></div>
-        </details>
-
-        <h3>Overlap with the paper's extreme-variance definition at 2.4%</h3>
-        <div id="sanity-overlap"></div>
-
-        <p class="sanity-statement">
-          There are no ground-truth labels, so accuracy, precision, and recall cannot be computed.
-        </p>
-        <p class="todo-notice">
-          [[TODO: team comparison of top flags with publicly reported cases]]
-        </p>
-      </section>
-
-      <section id="contractors" class="report-section" aria-labelledby="contractors-title">
-        <h2 id="contractors-title">Contractor ranking, post hoc</h2>
-        <div id="contractors-body">
-          <p class="placeholder-note">Loading contractor summary…</p>
-        </div>
-      </section>
-
-      <section id="method" class="report-section" aria-labelledby="method-title">
-        <h2 id="method-title">How the flags are made</h2>
-
-        <h3>Cleaning summary</h3>
-        <p>
-          The raw DPWH dataset (<span class="num">9,855</span> rows, <span class="num">22</span> columns) yields an analysis table of <span class="num">9,698</span> rows and <span class="num">25</span> columns (<span class="num">22</span> raw fields plus <code>CostVariance</code>, <code>CostVariancePct</code>, and <code>ProjectDurationDays</code>). A total of <span class="num">157</span> rows (<span class="num">1.6%</span>) have no project-level ABC — <span class="num">129</span> labeled <code>Clustered with Contract ID …</code> and <span class="num">28</span> labeled <code>MYCA with Project ID …</code> — and are excluded from cost-variance scoring while remaining toggleable on the map as "No ABC available." In the raw file, <span class="num">666</span> missing <code>Municipality</code> values (<span class="num">6.8%</span>) were filled with <code>"Unknown"</code> (<span class="num">621</span> remain in the analysis table), and zero duplicate <code>ProjectId</code> or <code>ContractId</code> rows remain after exclusion.
-        </p>
-
-        <h3>Feature selection</h3>
-        <div class="table-scroll">
-          <table class="plain-table">
-            <thead>
-              <tr>
-                <th scope="col">Role</th>
-                <th scope="col">Fields</th>
-                <th scope="col">Reason (paper Section 8.1)</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Core modeling features</td>
-                <td><code>cost_ratio</code> (<code>ContractCost / ABC</code>), <code>log_cost</code>, <code>log_duration</code>, <code>cpd_rel</code> (cost per day / type median)</td>
-                <td>Scale-free ratios and logs address skew and the roughly fivefold cost-per-day gap across project types.</td>
-              </tr>
-              <tr>
-                <td>Context / filter only</td>
-                <td><code>Region</code>, <code>Province</code>, <code>Municipality</code>, <code>MainIsland</code>, coordinates</td>
-                <td>Used for map filters and geographic context; never passed as model inputs.</td>
-              </tr>
-              <tr>
-                <td>Use with care (left off)</td>
-                <td><code>ContractorCount</code>, <code>FundingYear</code></td>
-                <td>Count correlates with cost (Spearman ρ = <span class="num">0.26</span>); year is confounded by right-censoring and thin early cohorts.</td>
-              </tr>
-              <tr>
-                <td>Dropped from model</td>
-                <td><code>ProjectId</code>, <code>ContractId</code>, <code>ProjectName</code>, <code>LegislativeDistrict</code>, provincial capital fields, <code>CostVariance</code> (₱)</td>
-                <td>Identifiers, free text, geographic duplicates, or scale-dependent peso variance.</td>
-              </tr>
-              <tr>
-                <td>Not used as a feature</td>
-                <td><code>Contractor</code></td>
-                <td><span class="num">48%</span> of contractor strings have a single project; standardized post hoc for descriptive ranking only.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h3>Strata and model settings</h3>
-        <div id="method-model-info">
-          <p class="placeholder-note">Loading model metadata…</p>
-        </div>
-
-        <h3>Sensitivity threshold and flag explanations</h3>
-        <p>
-          Each project is scored within its stratum and assigned <code>scorePctInType</code> (<span class="num">0</span> to <span class="num">100</span>, <span class="num">1</span> decimal; higher means more unusual within that stratum; the score is not a probability). Adjusting the flood-gauge sensitivity <code>t</code> between <span class="num">1.0%</span> and <span class="num">3.0%</span> (default <span class="num">2.4%</span>, matching the paper's extreme-variance share) flags projects where <code>scorePctInType &gt;= 100 - t</code>. Flag explanations are built from fixed templates using within-stratum percentile ranks for cost ratio, duration, and contract cost, plus cost per day as a multiple of the type median. SHAP values are not used.
-        </p>
-
-        <h3>Standard-ABC rule</h3>
-        <p>
-          Approved budgets are heavily standardized: exactly <span class="num">₱49,000,000</span> for <span class="num">797</span> projects and <span class="num">₱96,500,000</span> for <span class="num">678</span> projects, with about <span class="num">19%</span> of all ABCs between <span class="num">₱48M</span> and <span class="num">₱50M</span>. Projects whose ABC equals exactly <span class="num">₱49,000,000</span> or <span class="num">₱96,500,000</span> carry the <code>standard ABC</code> tag so bid discounts are read relative to a standard ceiling rather than a custom engineering estimate.
-        </p>
-
-        <h3>Limitations (paper Section 9)</h3>
-        <ul>
-          <li>Completed projects only: conclusions cannot be drawn about unfinished or ghost projects.</li>
-          <li>No physical scope data (length, area, volume) and no ground-truth labels: "unusual" means statistically unusual only, not irregular or improper.</li>
-          <li><span class="num">157</span> clustered and MYCA projects (<span class="num">1.6%</span>) lack a project-level ABC and are excluded from scoring.</li>
-          <li>Cleaning rules were reconstructed from a published derivative (aquiazores, 2026) and verified against the raw file.</li>
-          <li>Contractor names are not entity-resolved; concentration and ranking counts are approximate.</li>
-          <li>Year and duration trends are affected by right-censoring and small cohorts (<span class="num">2018–2020</span>, <span class="num">2025</span>).</li>
-          <li>Statistical significance is inflated by sample size; effect sizes are small relative to within-group spread.</li>
-          <li>Descriptive differences between regions or contractors are not evidence of misconduct.</li>
-        </ul>
-
-        <h3>What this dashboard is not</h3>
-        <ul>
-          <li>Not an investigation, audit, or finding of wrongdoing, fraud, or corruption.</li>
-          <li>Not a supervised classifier: no ground-truth labels exist, so accuracy, precision, and recall cannot be computed.</li>
-          <li>Not a complete register of ongoing or unfinished flood-control works.</li>
-          <li>Not directly comparable to press claims about "15 contractors / ₱100B" (different ranking basis, scope, and un-resolved contractor names).</li>
-        </ul>
-      </section>
-
-      <section id="eda" class="report-section" aria-labelledby="eda-title">
-        <h2 id="eda-title">Exploratory data analysis</h2>
-
-        <h3>Eight key findings (paper Section 7)</h3>
-        <div class="eda-findings">
-          <p><span class="num">1.</span> <strong>Awards cluster at the ABC ceiling.</strong> The median cost variance is ≈ <span class="num">0%</span>; <span class="num">73.9%</span> of projects are under, <span class="num">18.2%</span> exactly at, and <span class="num">7.9%</span> above the ABC. Cost overruns relative to the ABC are essentially absent (max <span class="num">+7.7%</span>).</p>
-          <p><span class="num">2.</span> <strong>Anomaly-relevant behavior lives in a thin left tail.</strong> <span class="num">235</span> projects (<span class="num">2.4%</span>) are extreme, nearly all deep under-bids, and the three largest are in Albay (Region V) with <span class="num">−89%</span> to <span class="num">−98%</span> variance. These need verification: they may be data-entry errors, scope reductions or genuinely aggressive bids.</p>
-          <p><span class="num">3.</span> <strong>Region matters most for cost variance.</strong> It is the strongest differentiator (H = <span class="num">659</span>), with very different exact-ABC rates (<span class="num">0.8%</span> to <span class="num">48%</span>) and over-ABC rates (<span class="num">0.3%</span> to <span class="num">24.8%</span>). NCR is the only region whose <em>typical</em> project is below the ABC (median <span class="num">−1.5%</span>).</p>
-          <p><span class="num">4.</span> <strong>Project type drives cost and cost-per-day, not variance.</strong> Median cost-per-day is ≈ <span class="num">₱60k</span> for drainage vs ≈ <span class="num">₱217–306k</span> for other structures. Without stratification, project type would be mistaken for abnormality.</p>
-          <p><span class="num">5.</span> <strong>The ABC is standardized.</strong> About one in five ABCs sits at <span class="num">₱48–50M</span>, with spikes at exactly <span class="num">₱49M</span> and <span class="num">₱96.5M</span>. Cost variance therefore measures the bid discount from a standard ceiling, not a deviation from a project-specific estimate.</p>
-          <p><span class="num">6.</span> <strong>Data are heavily imbalanced</strong> by type (<span class="num">64.5%</span> in one class; <span class="num">10</span> types total <span class="num">78</span> rows), by year (<span class="num">93%</span> in <span class="num">2022–2024</span>) and by contractor (<span class="num">48%</span> of contractors have one project).</p>
-          <p><span class="num">7.</span> <strong>Time trends are unreliable.</strong> Rising award closeness to the ABC and shrinking durations from <span class="num">2021</span> to <span class="num">2024</span> are confounded by right-censoring and the thin early years.</p>
-          <p><span class="num">8.</span> <strong>Contract value is concentrated but not extremely so in this dataset.</strong> The top <span class="num">15</span> contractors hold <span class="num">13.6%</span> of the value, and no single contractor holds more than about <span class="num">1.5%</span>.</p>
-        </div>
-
-        <h3>Cost variance distribution (log scale)</h3>
-        <div class="eda-chart-wrap eda-chart-med">
-          <canvas id="eda-variance-chart" aria-label="Histogram of cost variance percentage with logarithmic y-axis"></canvas>
-        </div>
-        <p class="chart-caption">
-          Distribution of cost variance across <span class="num">9,698</span> projects (5-point bins below <span class="num">−10%</span>, 0.25-point bins from <span class="num">−10%</span> to <span class="num">+8%</span>; extreme tail below <span class="num">−10%</span> or above <span class="num">+5%</span> in Flag red). Conclusion: the distribution is a spike at zero with a one-sided left tail, where about <span class="num">82%</span> of projects fall between <span class="num">0%</span> and <span class="num">−3%</span>, only <span class="num">7.9%</span> are above the ABC, and <span class="num">234</span> projects (<span class="num">2.4%</span>) are more than <span class="num">10%</span> below it.
-        </p>
-
-        <h3>Projects by project type</h3>
-        <div class="eda-chart-wrap eda-chart-med">
-          <canvas id="eda-type-chart" aria-label="Bar chart of projects by project type"></canvas>
-        </div>
-        <p class="chart-caption">
-          Project counts for the eight major types plus the <span class="num">10</span> minor types pooled as "Other". Conclusion: one type (Flood Mitigation Structure) accounts for <span class="num">64.5%</span> of rows, eight types have at least <span class="num">100</span> projects, and the other ten together have only <span class="num">78</span>.
-        </p>
-
-        <h3>Projects by funding year</h3>
-        <div class="eda-chart-wrap eda-chart-short">
-          <canvas id="eda-year-chart" aria-label="Bar chart of projects by funding year from 2018 to 2025"></canvas>
-        </div>
-        <p class="chart-caption">
-          Project counts by funding year (<span class="num">2018–2025</span>). Conclusion: <span class="num">2022–2024</span> hold <span class="num">93%</span> of projects (<span class="num">9,043</span> of <span class="num">9,698</span>) and <span class="num">2021</span> adds another <span class="num">6%</span>, whereas <span class="num">2018–2020</span> and <span class="num">2025</span> have only <span class="num">3–35</span> projects each.
-        </p>
-
-        <h3>Projects by region</h3>
-        <div class="eda-chart-wrap eda-chart-tall">
-          <canvas id="eda-region-chart" aria-label="Bar chart of projects across all 16 regions"></canvas>
-        </div>
-        <p class="chart-caption">
-          Project counts across all <span class="num">16</span> regions. Conclusion: Region III is the largest (<span class="num">1,617</span> projects, <span class="num">16.7%</span> of the total and <span class="num">18.1%</span> of contract value), followed by NCR (<span class="num">1,057</span>), and Luzon holds <span class="num">67.8%</span> of all projects while Region IX is the smallest with <span class="num">132</span> projects.
-        </p>
-
-        <h3>Median cost per day by project type</h3>
-        <div class="eda-chart-wrap eda-chart-med">
-          <canvas id="eda-cpd-chart" aria-label="Bar chart of median contract cost per day by project type"></canvas>
-        </div>
-        <p class="chart-caption">
-          Median cost per day across project types (₱). Conclusion: median cost-per-day is about <span class="num">₱60k</span> for drainage and <span class="num">₱74k</span> for drainage rehabilitation, versus about <span class="num">₱217k</span> for flood-mitigation structures, <span class="num">₱234k</span> for revetments, <span class="num">₱269k</span> for slope protection and <span class="num">₱289–306k</span> for dikes and facilities.
-        </p>
-
-        <h3>Regional summary table</h3>
-        <p class="chart-caption">
-          Caution: regional rates for small regions, such as Region IX's <span class="num">12.9%</span> extreme-variance share across <span class="num">132</span> projects, rest on few observations and should be read cautiously.
-        </p>
-        <div id="eda-region-table">
-          <p class="placeholder-note">Loading regional summary…</p>
-        </div>
-      </section>
-
-      <section id="figures" class="report-section" aria-labelledby="figures-title">
-        <h2 id="figures-title">Figures from the paper</h2>
-        <p>
-          All <span class="num">17</span> figures from the EDA paper in paper order. Select any figure to enlarge it, or expand the notes beneath each figure for what it answers, its conclusion, and its implication.
-        </p>
-        <div id="figures-list"></div>
-        <dialog id="figure-dialog" class="figure-dialog" aria-labelledby="figure-dialog-caption">
-          <div class="figure-dialog-bar">
-            <span id="figure-dialog-caption" class="figure-dialog-title"></span>
-            <button id="figure-dialog-close" class="btn-secondary" type="button">Close</button>
+      <footer class="site-footer">
+        <div class="site-footer-inner">
+          <div class="footer-brand-col">
+            <div class="footer-brand-row">
+              <svg width="22" height="22" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                <path d="M14 2.5C9.2 2.5 5.5 6.2 5.5 11c0 6 8.5 14.2 8.5 14.2S22.5 17 22.5 11c0-4.8-3.7-8.5-8.5-8.5z" fill="#2b6cb0"/>
+                <path d="M8 12.4c2-1.6 4-1.6 6 0s4 1.6 6 0" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round"/>
+                <circle cx="14" cy="8.5" r="2" fill="#FFFFFF"/>
+              </svg>
+              <span class="footer-brand-name"><span class="brand-flow">Flow</span><span class="brand-watch">Watch</span></span>
+            </div>
+            <p class="footer-tagline">An Independent Flood Control Project Monitoring Platform — Tracking Projects. Understanding Impact.</p>
           </div>
-          <div class="figure-plate">
-            <img id="figure-dialog-img" src="" alt="">
+          <div class="footer-meta-col">
+            <p>Data sources: Kaggle "DPWH Flood Control Projects" (bwandowando). Completed projects only (2018–2025); no physical scope data or ground-truth labels.</p>
+            <p>Repository: [[TODO: GitHub repo link]]<br>Authors: [[TODO: authors]]</p>
           </div>
-        </dialog>
-      </section>
-
-      <section id="references" class="report-section" aria-labelledby="references-title">
-        <h2 id="references-title">References</h2>
-        <ol class="ref-list">
-          <li>aquiazores. (2026). <em>DPWH flood control projects — cost variance analysis (2021–2024)</em> [GitHub repository; cleaning notebook, cleaned dataset and README]. <a href="https://github.com/aquiazores/dpwh-flood-control-analysis" target="_blank" rel="noopener noreferrer">https://github.com/aquiazores/dpwh-flood-control-analysis</a></li>
-          <li>aquilarozeusazores. (n.d.). <em>DPWH flood control projects – Philippines</em> [Data set]. Kaggle. <a href="https://www.kaggle.com/datasets/aquilarozeusazores/dpwh-flood-control-projects-philippines" target="_blank" rel="noopener noreferrer">https://www.kaggle.com/datasets/aquilarozeusazores/dpwh-flood-control-projects-philippines</a></li>
-          <li>bwandowando. (n.d.). <em>DPWH flood control projects</em> [Data set]. Kaggle. <a href="https://www.kaggle.com/datasets/bwandowando/dpwh-flood-control-projects" target="_blank" rel="noopener noreferrer">https://www.kaggle.com/datasets/bwandowando/dpwh-flood-control-projects</a></li>
-          <li>Journal News. (n.d.). <em>Tulfo wants cases filed vs ghost, substandard flood control contractors, erring DPWH contractors</em>. People's Journal. <a href="https://journalnews.com.ph/?p=319543" target="_blank" rel="noopener noreferrer">https://journalnews.com.ph/?p=319543</a></li>
-          <li>Philstar. (2025, August 11). <em>15 contractors corner P100 billion flood control projects, audit shows</em>. <a href="https://www.philstar.com/headlines/2025/08/11/2464733/15-contractors-corner-p100-billion-flood-control-projects-audit-shows" target="_blank" rel="noopener noreferrer">https://www.philstar.com/headlines/2025/08/11/2464733/15-contractors-corner-p100-billion-flood-control-projects-audit-shows</a></li>
-          <li>Presidential Communications Office. (2025). <em>PBBM: 20% of flood control projects worth P100B went to only 15 contractors</em>. <a href="https://pco.gov.ph/news_releases/pbbm-20-of-flood-control-projects-worth-p100b-went-to-only-15-contractors/" target="_blank" rel="noopener noreferrer">https://pco.gov.ph/news_releases/pbbm-20-of-flood-control-projects-worth-p100b-went-to-only-15-contractors/</a></li>
-        </ol>
-      </section>
-    </div>
+        </div>
+      </footer>
+    </section>
   </main>
-
-  <footer class="site-footer">
-    <div class="site-footer-inner">
-      <p>
-        Data sources: Kaggle "DPWH Flood Control Projects" (bwandowando); cleaned derivative from aquiazores (2026).
-      </p>
-      <p>
-        Repository: [[TODO: GitHub repo link]]
-      </p>
-      <p>
-        Authors: [[TODO: authors]]
-        <br>
-        Course: [[TODO: course name]]
-        <br>
-        School: [[TODO: school]]
-        <br>
-        Adviser: [[TODO: adviser]]
-      </p>
-    </div>
-  </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>

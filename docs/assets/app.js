@@ -34,8 +34,6 @@ const mapState = {
   tileTheme: null,
   hoverPopup: null,
   excludedPopup: null,
-  clusterMarkers: new Map(),
-  clusterSyncScheduled: false,
   spiderMarkers: [],
   spiderCoordKey: null,
   projectById: new Map(),
@@ -227,16 +225,44 @@ function writeStoredTheme(theme) {
   }
 }
 
+const FIGURE_DIMS = {
+  "fig01_cost_dist.png": [1500, 540],
+  "fig02_duration_dist.png": [1500, 540],
+  "fig03_variance_dist.png": [1500, 540],
+  "fig04_type_counts.png": [1125, 570],
+  "fig05_region_counts.png": [1125, 690],
+  "fig06_year_counts.png": [975, 510],
+  "fig07_contractors.png": [1650, 570],
+  "fig08_concentration.png": [975, 570],
+  "fig09_corr.png": [975, 750],
+  "fig10_variance_by_type.png": [1200, 660],
+  "fig11_variance_by_region.png": [1125, 690],
+  "fig12_cost_vs_duration.png": [975, 660],
+  "fig13_year_trend.png": [1500, 540],
+  "fig14_status_by_region.png": [1200, 720],
+  "fig15_extreme_by_region.png": [1050, 570],
+  "fig16_coords.png": [720, 900],
+  "fig17_cpd_by_type.png": [1200, 630],
+};
+
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   const btn = document.getElementById("theme-toggle");
+  const moon = document.getElementById("theme-icon-moon");
+  const sun = document.getElementById("theme-icon-sun");
   if (btn) {
     const isDark = theme === "dark";
     btn.setAttribute("aria-pressed", String(isDark));
-    btn.textContent = isDark ? "Light mode" : "Dark mode";
+    btn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+  }
+  if (moon && sun) {
+    const isDark = theme === "dark";
+    moon.hidden = isDark;
+    sun.hidden = !isDark;
   }
   updateMapTheme();
   const snap = getSnapshot();
+  renderHeroMap(snap);
   if (snap.loaded) {
     sanityState.lastKey = "";
     renderSanity(snap);
@@ -283,6 +309,8 @@ function renderGauge(sensitivity, flaggedCount) {
   const slider = document.getElementById("sensitivity-slider");
   const readout = document.getElementById("sensitivity-readout");
   const water = document.getElementById("gauge-water");
+  const thumb = document.getElementById("gauge-thumb");
+  const subline = document.getElementById("flagged-summary-line");
   const pctText = `${sensitivity.toFixed(1)}%`;
 
   if (slider) {
@@ -296,20 +324,28 @@ function renderGauge(sensitivity, flaggedCount) {
   if (readout) {
     readout.textContent = pctText;
   }
+  const fillPct = Math.max(0, Math.min(100, ((sensitivity - 1) / 2) * 100));
   if (water) {
-    const fillPct = ((sensitivity - 1) / 2) * 100;
-    water.style.height = `${Math.max(0, Math.min(100, fillPct))}%`;
+    water.style.width = `${fillPct}%`;
+  }
+  if (thumb) {
+    thumb.style.left = `${fillPct}%`;
+  }
+  if (subline) {
+    subline.textContent = `${flaggedCount.toLocaleString("en-US")} flagged at ${pctText} threshold`;
   }
 }
 
 function hasActiveFilters(filters) {
   return Boolean(
     (filters.showMode && filters.showMode !== "all") ||
-      filters.region ||
-      filters.type ||
-      filters.fundingYear !== "" ||
-      filters.abcStandardOnly ||
-      !filters.includeLowConfidence
+    filters.region ||
+    filters.province ||
+    filters.municipality ||
+    filters.type ||
+    filters.fundingYear !== "" ||
+    filters.abcStandardOnly ||
+    !filters.includeLowConfidence
   );
 }
 
@@ -333,6 +369,8 @@ function syncFiltersUI(snapshot) {
   const { options, filters } = snapshot;
 
   const regionEl = document.getElementById("filter-region");
+  const provinceEl = document.getElementById("filter-province");
+  const muniEl = document.getElementById("filter-municipality");
   const typeEl = document.getElementById("filter-type");
   const yearEl = document.getElementById("filter-year");
   const abcEl = document.getElementById("filter-abc-standard");
@@ -340,6 +378,26 @@ function syncFiltersUI(snapshot) {
 
   if (regionEl && regionEl.options.length <= 1 && options.regions.length) {
     populateSelect(regionEl, options.regions, "All regions");
+  }
+  if (provinceEl) {
+    const provList = filters.region
+      ? options.provincesByRegion.get(filters.region) || []
+      : options.allProvinces;
+    const provKey = `${filters.region}|${provList.length}`;
+    if (provinceEl.dataset.provKey !== provKey) {
+      populateSelect(provinceEl, provList, "All provinces");
+      provinceEl.dataset.provKey = provKey;
+    }
+  }
+  if (muniEl) {
+    const muniList = filters.province
+      ? options.municipalitiesByProvince.get(filters.province) || []
+      : options.allMunicipalities;
+    const muniKey = `${filters.province}|${muniList.length}`;
+    if (muniEl.dataset.muniKey !== muniKey) {
+      populateSelect(muniEl, muniList, "All municipalities");
+      muniEl.dataset.muniKey = muniKey;
+    }
   }
   if (typeEl && typeEl.options.length <= 1 && options.types.length) {
     populateSelect(typeEl, options.types, "All project types");
@@ -349,6 +407,8 @@ function syncFiltersUI(snapshot) {
   }
 
   if (regionEl) regionEl.value = filters.region;
+  if (provinceEl) provinceEl.value = filters.province;
+  if (muniEl) muniEl.value = filters.municipality;
   if (typeEl) typeEl.value = filters.type;
   if (yearEl) yearEl.value = filters.fundingYear;
   if (abcEl) abcEl.checked = filters.abcStandardOnly;
@@ -378,6 +438,24 @@ function setMobileFiltersOpen(open) {
   if (!rail || !btn) return;
   rail.classList.toggle("is-mobile-open", open);
   btn.setAttribute("aria-expanded", String(open));
+}
+
+function setDesktopFiltersDismissed(dismissed) {
+  const rail = document.getElementById("controls-rail");
+  const restoreBtn = document.getElementById("mobile-filters-btn");
+  if (!rail || !restoreBtn) return;
+  mapState.controlsCollapsed = dismissed;
+  rail.classList.toggle("is-dismissed", dismissed);
+  restoreBtn.classList.toggle("is-visible", dismissed);
+  restoreBtn.setAttribute("aria-expanded", String(!dismissed));
+}
+
+function setLegendOpen(open) {
+  const pop = document.getElementById("legend-popover");
+  const chip = document.getElementById("legend-chip-btn");
+  if (!pop || !chip) return;
+  pop.hidden = !open;
+  chip.setAttribute("aria-expanded", String(open));
 }
 
 function closeDetailPanel() {
@@ -418,6 +496,8 @@ function bindControls() {
     if (el) el.addEventListener("change", (e) => setFilter(key, e.target.value));
   };
   bindSelect("filter-region", "region");
+  bindSelect("filter-province", "province");
+  bindSelect("filter-municipality", "municipality");
   bindSelect("filter-type", "type");
   bindSelect("filter-year", "fundingYear");
 
@@ -438,24 +518,43 @@ function bindControls() {
 
   const collapseBtn = document.getElementById("collapse-filters-btn");
   const rail = document.getElementById("controls-rail");
+  const mobileFiltersBtn = document.getElementById("mobile-filters-btn");
   if (collapseBtn && rail) {
     collapseBtn.addEventListener("click", () => {
       if (window.innerWidth < 768) {
         setMobileFiltersOpen(false);
+        mobileFiltersBtn?.focus({ preventScroll: true });
         return;
       }
-      mapState.controlsCollapsed = !mapState.controlsCollapsed;
-      rail.classList.toggle("is-collapsed", mapState.controlsCollapsed);
-      collapseBtn.setAttribute("aria-expanded", String(!mapState.controlsCollapsed));
-      collapseBtn.textContent = mapState.controlsCollapsed ? "Show" : "Hide";
+      setDesktopFiltersDismissed(true);
+      mobileFiltersBtn?.focus({ preventScroll: true });
     });
   }
 
-  const mobileFiltersBtn = document.getElementById("mobile-filters-btn");
   if (mobileFiltersBtn && rail) {
     mobileFiltersBtn.addEventListener("click", () => {
-      const next = !rail.classList.contains("is-mobile-open");
-      setMobileFiltersOpen(next);
+      if (window.innerWidth < 768) {
+        const next = !rail.classList.contains("is-mobile-open");
+        setMobileFiltersOpen(next);
+        return;
+      }
+      setDesktopFiltersDismissed(false);
+      collapseBtn?.focus({ preventScroll: true });
+    });
+  }
+
+  const legendChipBtn = document.getElementById("legend-chip-btn");
+  const legendCloseBtn = document.getElementById("legend-close-btn");
+  if (legendChipBtn) {
+    legendChipBtn.addEventListener("click", () => {
+      const pop = document.getElementById("legend-popover");
+      setLegendOpen(pop ? pop.hidden : true);
+    });
+  }
+  if (legendCloseBtn) {
+    legendCloseBtn.addEventListener("click", () => {
+      setLegendOpen(false);
+      legendChipBtn?.focus({ preventScroll: true });
     });
   }
 
@@ -490,8 +589,24 @@ function bindControls() {
     });
   }
 
+  const caveatMethodLink = document.getElementById("caveat-method-link");
+  if (caveatMethodLink && caveatDlg) {
+    caveatMethodLink.addEventListener("click", () => {
+      if (typeof caveatDlg.close === "function" && caveatDlg.open) caveatDlg.close();
+      else caveatDlg.removeAttribute("open");
+    });
+  }
+
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
+    const navEl = document.getElementById("floating-nav");
+    const navBtn = document.getElementById("nav-menu-btn");
+    if (navEl && navEl.classList.contains("is-menu-open")) {
+      navEl.classList.remove("is-menu-open");
+      navBtn?.setAttribute("aria-expanded", "false");
+      navBtn?.focus({ preventScroll: true });
+      return;
+    }
     const detailPanel = document.getElementById("detail-panel");
     const drawer = document.getElementById("flagged-drawer");
     if (detailPanel && !detailPanel.hidden) {
@@ -506,6 +621,12 @@ function bindControls() {
     if (rail && rail.classList.contains("is-mobile-open")) {
       setMobileFiltersOpen(false);
       mobileFiltersBtn?.focus({ preventScroll: true });
+      return;
+    }
+    const legendPop = document.getElementById("legend-popover");
+    if (legendPop && !legendPop.hidden) {
+      setLegendOpen(false);
+      legendChipBtn?.focus({ preventScroll: true });
       return;
     }
     if (mapState.spiderMarkers.length) {
@@ -864,11 +985,16 @@ function renderDetailPanel(snapshot) {
   const header = document.createElement("div");
   header.className = "detail-header";
   const statusWrap = document.createElement("div");
+  statusWrap.className = "detail-status-group";
   if (isFlaggedNow) {
     statusWrap.appendChild(makeTag("Flagged", "flag"));
   } else {
     statusWrap.appendChild(makeTag("Not flagged"));
   }
+  const idChip = document.createElement("span");
+  idChip.className = "detail-id-chip num";
+  idChip.textContent = p.ProjectId;
+  statusWrap.appendChild(idChip);
   header.appendChild(statusWrap);
 
   const closeBtn = document.createElement("button");
@@ -882,7 +1008,7 @@ function renderDetailPanel(snapshot) {
   panel.appendChild(header);
 
   const statusText = document.createElement("p");
-  statusText.className = "detail-status-text";
+  statusText.className = isFlaggedNow ? "detail-callout is-flagged" : "detail-callout";
   statusText.textContent = isFlaggedNow
     ? "Flagged by the anomaly detection method: statistically unusual for its project type. This is an analytical finding that warrants further examination, not proof of wrongdoing."
     : `Not flagged at the current sensitivity (${tText}% per project type).`;
@@ -892,6 +1018,40 @@ function renderDetailPanel(snapshot) {
   title.className = "detail-project-title";
   title.textContent = p.projectName || (snapshot.detailsLoaded ? "Unnamed project" : "Loading project name…");
   panel.appendChild(title);
+
+  const metrics = document.createElement("div");
+  metrics.className = "detail-metrics-grid";
+  const addMetric = (label, value, extreme = false) => {
+    const cell = document.createElement("div");
+    cell.className = "detail-metric-cell";
+    const lbl = document.createElement("span");
+    lbl.className = "detail-metric-label";
+    lbl.textContent = label;
+    const val = document.createElement("span");
+    val.className = extreme ? "detail-metric-val num is-extreme" : "detail-metric-val num";
+    val.textContent = value;
+    cell.append(lbl, val);
+    metrics.appendChild(cell);
+  };
+  addMetric("Contract cost", formatPesos(p.cost));
+  addMetric("Approved budget (ABC)", formatPesos(p.abc));
+  addMetric("Cost variance", formatSignedPct(p.cvPct), p.cvPct < -10 || p.cvPct > 5);
+  addMetric(
+    "Status",
+    p.completionDate
+      ? `Completed (${p.completionDate})`
+      : snapshot.detailsLoaded
+        ? "Completed"
+        : "Completed (loading…)"
+  );
+  panel.appendChild(metrics);
+
+  const locBlock = document.createElement("div");
+  locBlock.className = "detail-section-block";
+  const locHeading = document.createElement("h3");
+  locHeading.className = "detail-section-heading";
+  locHeading.textContent = "Location & Administration";
+  locBlock.appendChild(locHeading);
 
   const dlPrimary = document.createElement("dl");
   dlPrimary.className = "detail-dl";
@@ -922,8 +1082,6 @@ function renderDetailPanel(snapshot) {
     "Implementing office",
     p.office || (snapshot.detailsLoaded ? "Not listed" : "Loading…")
   );
-  addFact(dlPrimary, "ABC", formatPesos(p.abc), true);
-  addFact(dlPrimary, "Contract cost", formatPesos(p.cost), true);
   addFact(dlPrimary, "Funding year", p.fundingYear, true);
   addFact(
     dlPrimary,
@@ -931,16 +1089,8 @@ function renderDetailPanel(snapshot) {
     p.startDate || (snapshot.detailsLoaded ? "Not listed" : "Loading…"),
     true
   );
-  addFact(
-    dlPrimary,
-    "Status",
-    p.completionDate
-      ? `Completed (${p.completionDate})`
-      : snapshot.detailsLoaded
-      ? "Completed"
-      : "Completed (loading date…)"
-  );
-  panel.appendChild(dlPrimary);
+  locBlock.appendChild(dlPrimary);
+  panel.appendChild(locBlock);
 
   if (isFlaggedNow) {
     const compare = document.createElement("div");
@@ -997,7 +1147,6 @@ function renderDetailPanel(snapshot) {
 
   const dlSec = document.createElement("dl");
   dlSec.className = "detail-dl";
-  addFact(dlSec, "Cost variance %", formatSignedPct(p.cvPct), true);
   addFact(dlSec, "Duration", `${p.durationDays.toLocaleString("en-US")} days`, true);
   addFact(dlSec, "Score percentile in type", p.scorePctInType.toFixed(1), true);
   addFact(
@@ -1021,6 +1170,11 @@ function renderDetailPanel(snapshot) {
   }
   secondaryDetails.appendChild(dlSec);
   panel.appendChild(secondaryDetails);
+
+  const caveatP = document.createElement("p");
+  caveatP.className = "detail-caveat";
+  caveatP.textContent = CAVEAT_TEXT;
+  panel.appendChild(caveatP);
 
   if (wasHidden) {
     panel.focus({ preventScroll: true });
@@ -1102,7 +1256,7 @@ function getMapPadding(includeDetail) {
   const el = document.getElementById("map-canvas");
   const height = el ? el.clientHeight : 600;
   return {
-    top: 24,
+    top: 76,
     bottom: includeDetail && !isDesktop ? Math.round(height * 0.42) : isDesktop ? 24 : 92,
     left: isDesktop && !mapState.controlsCollapsed ? 304 : 24,
     right: includeDetail && isDesktop ? 376 : 24,
@@ -1115,7 +1269,7 @@ function fitPhilippines(animate = false) {
   const isDesktop = window.innerWidth >= 768;
   const leftPad = isDesktop && !mapState.controlsCollapsed ? 304 : 24;
   mapState.map.fitBounds(bounds, {
-    padding: { top: 24, bottom: 108, left: leftPad, right: 24 },
+    padding: { top: 76, bottom: 108, left: leftPad, right: 24 },
     duration: animate && !prefersReducedMotion() ? 750 : 0,
   });
 }
@@ -1144,6 +1298,67 @@ function ensureLowConfIcon(strokeHex) {
   }
 }
 
+function drawClusterSprite(id, theme) {
+  const map = mapState.map;
+  if (!map || !id.startsWith("cl:") || map.hasImage(id)) return;
+  const parts = id.split(":");
+  const total = Number(parts[1]) || 0;
+  const flaggedN = Number(parts[2]) || 0;
+  const isDark = parts[3] === "d" || theme === "dark";
+
+  const cssW = 72;
+  const cssH = 60;
+  const scale = 2;
+  const canvas = document.createElement("canvas");
+  canvas.width = cssW * scale;
+  canvas.height = cssH * scale;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  ctx.scale(scale, scale);
+
+  const cx = cssW / 2;
+  const cy = cssH / 2 + 2;
+  ctx.font = '600 14px "Poppins", system-ui, -apple-system, sans-serif';
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillText(String(total), cx, cy);
+
+  if (flaggedN > 0) {
+    const r = total >= 1000 ? 22 : total >= 100 ? 18 : 15;
+    const badgeText = String(flaggedN);
+    const tw = ctx.measureText(badgeText).width;
+    const bw = Math.max(20, Math.ceil(tw + 10));
+    const bh = 18;
+    const bx = Math.min(cssW - bw / 2 - 1, cx + r * 0.72);
+    const by = Math.max(bh / 2 + 1, cy - r * 0.72);
+    const left = bx - bw / 2;
+    const top = by - bh / 2;
+    const radius = bh / 2;
+
+    ctx.beginPath();
+    ctx.moveTo(left + radius, top);
+    ctx.lineTo(left + bw - radius, top);
+    ctx.arcTo(left + bw, top, left + bw, top + radius, radius);
+    ctx.arcTo(left + bw, top + bh, left + bw - radius, top + bh, radius);
+    ctx.lineTo(left + radius, top + bh);
+    ctx.arcTo(left, top + bh, left, top + radius, radius);
+    ctx.arcTo(left, top, left + radius, top, radius);
+    ctx.closePath();
+
+    ctx.fillStyle = isDark ? "#F56565" : "#c53030";
+    ctx.fill();
+    ctx.lineWidth = 1.25;
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.stroke();
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillText(badgeText, bx, by + 0.5);
+  }
+
+  map.addImage(id, ctx.getImageData(0, 0, canvas.width, canvas.height), { pixelRatio: scale });
+}
+
 function updateMapTheme() {
   if (!mapState.map || typeof maplibregl === "undefined") return;
   const map = mapState.map;
@@ -1156,6 +1371,26 @@ function updateMapTheme() {
     map.setLayoutProperty("carto-dark", "visibility", theme === "dark" ? "visible" : "none");
   }
 
+  if (map.getLayer("clusters-circle")) {
+    map.setPaintProperty("clusters-circle", "circle-color", colors.water);
+    map.setPaintProperty("clusters-circle", "circle-stroke-color", [
+      "case",
+      [">", ["get", "flaggedCount"], 0],
+      colors.flag,
+      "#FFFFFF",
+    ]);
+  }
+  if (map.getLayer("clusters-label")) {
+    map.setLayoutProperty("clusters-label", "icon-image", [
+      "concat",
+      "cl:",
+      ["get", "point_count"],
+      ":",
+      ["get", "flaggedCount"],
+      ":",
+      theme === "dark" ? "d" : "l",
+    ]);
+  }
   if (map.getLayer("unflagged-points")) {
     map.setPaintProperty("unflagged-points", "circle-color", colors.water);
   }
@@ -1177,101 +1412,6 @@ function updateMapTheme() {
   if (mapState.styleReady) {
     ensureLowConfIcon(colors.stroke);
   }
-}
-
-function clearClusterMarkers() {
-  for (const entry of mapState.clusterMarkers.values()) {
-    entry.marker.remove();
-  }
-  mapState.clusterMarkers.clear();
-}
-
-function syncClusterMarkers() {
-  mapState.clusterSyncScheduled = false;
-  const map = mapState.map;
-  if (!map || !map.getLayer("clusters-hit")) return;
-
-  const features = map.queryRenderedFeatures({ layers: ["clusters-hit"] });
-  const active = new Map();
-  for (let i = 0; i < features.length; i++) {
-    const f = features[i];
-    const props = f.properties || {};
-    const cid = props.cluster_id;
-    if (cid == null || active.has(cid)) continue;
-    active.set(cid, f);
-  }
-
-  for (const [cid, entry] of mapState.clusterMarkers.entries()) {
-    if (!active.has(cid)) {
-      entry.marker.remove();
-      mapState.clusterMarkers.delete(cid);
-    }
-  }
-
-  for (const [cid, f] of active.entries()) {
-    const props = f.properties || {};
-    const total = Number(props.point_count) || 0;
-    const flaggedN = Number(props.flaggedCount) || 0;
-    const coords = f.geometry.coordinates;
-    const stateKey = `${total}|${flaggedN}|${coords[0].toFixed(5)}|${coords[1].toFixed(5)}`;
-    const existing = mapState.clusterMarkers.get(cid);
-    if (existing && existing.key === stateKey) continue;
-    if (existing) existing.marker.remove();
-
-    const size = total >= 1000 ? 40 : total >= 100 ? 34 : 30;
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = flaggedN > 0 ? "map-cluster map-cluster-has-flags" : "map-cluster";
-    btn.style.width = `${size}px`;
-    btn.style.height = `${size}px`;
-    btn.setAttribute(
-      "aria-label",
-      flaggedN > 0
-        ? `Cluster of ${total} projects, ${flaggedN} flagged. Activate to zoom in.`
-        : `Cluster of ${total} projects. Activate to zoom in.`
-    );
-    const totalSpan = document.createElement("span");
-    totalSpan.textContent = String(total);
-    btn.appendChild(totalSpan);
-    if (flaggedN > 0) {
-      const badge = document.createElement("span");
-      badge.className = "cluster-flag-badge";
-      badge.textContent = String(flaggedN);
-      btn.appendChild(badge);
-    }
-
-    btn.addEventListener("click", async (e) => {
-      e.stopPropagation();
-      const src = map.getSource("projects");
-      if (!src || typeof src.getClusterExpansionZoom !== "function") return;
-      try {
-        const expZoom = await src.getClusterExpansionZoom(cid);
-        const nextZoom = Math.min(Math.max(Number(expZoom) || 13, map.getZoom() + 1), 16);
-        map.easeTo({
-          center: coords,
-          zoom: nextZoom,
-          duration: prefersReducedMotion() ? 0 : 450,
-        });
-      } catch {
-        map.easeTo({
-          center: coords,
-          zoom: Math.min(map.getZoom() + 2, 16),
-          duration: prefersReducedMotion() ? 0 : 450,
-        });
-      }
-    });
-
-    const marker = new maplibregl.Marker({ element: btn, anchor: "center" })
-      .setLngLat(coords)
-      .addTo(map);
-    mapState.clusterMarkers.set(cid, { marker, key: stateKey });
-  }
-}
-
-function scheduleClusterSync() {
-  if (mapState.clusterSyncScheduled) return;
-  mapState.clusterSyncScheduled = true;
-  requestAnimationFrame(() => syncClusterMarkers());
 }
 
 function clearSpiderfy() {
@@ -1558,14 +1698,34 @@ function initMap() {
             },
           },
           {
-            id: "clusters-hit",
+            id: "clusters-circle",
             type: "circle",
             source: "projects",
             filter: ["has", "point_count"],
             paint: {
-              "circle-radius": 18,
-              "circle-color": "#000000",
-              "circle-opacity": 0.01,
+              "circle-color": colors.water,
+              "circle-radius": ["step", ["get", "point_count"], 15, 100, 18, 1000, 22],
+              "circle-stroke-color": ["case", [">", ["get", "flaggedCount"], 0], colors.flag, "#FFFFFF"],
+              "circle-stroke-width": ["case", [">", ["get", "flaggedCount"], 0], 3, 2],
+            },
+          },
+          {
+            id: "clusters-label",
+            type: "symbol",
+            source: "projects",
+            filter: ["has", "point_count"],
+            layout: {
+              "icon-image": [
+                "concat",
+                "cl:",
+                ["get", "point_count"],
+                ":",
+                ["get", "flaggedCount"],
+                ":",
+                theme === "dark" ? "d" : "l",
+              ],
+              "icon-allow-overlap": true,
+              "icon-ignore-placement": true,
             },
           },
         ],
@@ -1591,6 +1751,12 @@ function initMap() {
 
   map.addControl(new maplibregl.AttributionControl({ compact: false }), "bottom-right");
 
+  map.on("styleimagemissing", (e) => {
+    if (e.id && e.id.startsWith("cl:")) {
+      drawClusterSprite(e.id, activeTheme());
+    }
+  });
+
   map.on("load", () => {
     mapState.styleReady = true;
     ensureLowConfIcon(mapColors(activeTheme()).stroke);
@@ -1615,24 +1781,58 @@ function initMap() {
         "spider-legs"
       );
     }
-    syncClusterMarkers();
+    const snap = getSnapshot();
+    if (snap.loaded) {
+      mapState.baseLayersBuilt = false;
+      mapState.lastClusterSignature = "";
+      renderMap(snap);
+    }
   });
 
-  map.on("move", () => scheduleClusterSync());
-  map.on("zoom", () => {
+  map.on("zoomend", () => {
     if (map.getZoom() < 12.5 && mapState.spiderMarkers.length) {
       clearSpiderfy();
     }
-    scheduleClusterSync();
   });
-  map.on("sourcedata", (e) => {
-    if (e.sourceId === "projects" && e.isSourceLoaded) {
-      scheduleClusterSync();
+
+  const handleClusterClick = async (e) => {
+    if (e.originalEvent?._clusterHandled) return;
+    if (!e.features || !e.features.length) return;
+    if (e.originalEvent) e.originalEvent._clusterHandled = true;
+    const f = e.features[0];
+    const cid = f.properties?.cluster_id;
+    const coords = f.geometry.coordinates;
+    const src = map.getSource("projects");
+    if (cid == null || !src || typeof src.getClusterExpansionZoom !== "function") return;
+    try {
+      const expZoom = await src.getClusterExpansionZoom(cid);
+      const nextZoom = Math.min(Math.max(Number(expZoom) || 13, map.getZoom() + 1), 16);
+      map.easeTo({
+        center: coords,
+        zoom: nextZoom,
+        duration: prefersReducedMotion() ? 0 : 450,
+      });
+    } catch {
+      map.easeTo({
+        center: coords,
+        zoom: Math.min(map.getZoom() + 2, 16),
+        duration: prefersReducedMotion() ? 0 : 450,
+      });
     }
-  });
-  map.on("idle", () => scheduleClusterSync());
+  };
+
+  for (const clusterLayer of ["clusters-circle", "clusters-label"]) {
+    map.on("mouseenter", clusterLayer, () => {
+      map.getCanvas().style.cursor = "pointer";
+    });
+    map.on("mouseleave", clusterLayer, () => {
+      map.getCanvas().style.cursor = "";
+    });
+    map.on("click", clusterLayer, handleClusterClick);
+  }
 
   const showPointHover = (e) => {
+    if (map.isMoving() || map.isZooming()) return;
     if (!e.features || !e.features.length) return;
     const f = e.features[0];
     const props = f.properties || {};
@@ -1764,6 +1964,8 @@ function buildStaticMapLayers(snapshot) {
 
 function renderMapMarkers(snapshot) {
   if (!mapState.map) return;
+  const src = mapState.map.getSource("projects");
+  if (!src) return;
   const sig = `${snapshot.sensitivity}|${JSON.stringify(snapshot.filters)}`;
   if (sig === mapState.lastClusterSignature) return;
   mapState.lastClusterSignature = sig;
@@ -1805,14 +2007,10 @@ function renderMapMarkers(snapshot) {
 
   mapState.coordGroups = groups;
 
-  const src = mapState.map.getSource("projects");
-  if (src) {
-    src.setData({
-      type: "FeatureCollection",
-      features: unflaggedFeatures.concat(flaggedFeatures),
-    });
-  }
-  scheduleClusterSync();
+  src.setData({
+    type: "FeatureCollection",
+    features: unflaggedFeatures.concat(flaggedFeatures),
+  });
 }
 
 function renderMapSelection(snapshot, allowFly) {
@@ -2103,7 +2301,7 @@ function renderSanity(snapshot) {
     return;
   }
 
-  Chart.defaults.font.family = '"Public Sans", system-ui, -apple-system, sans-serif';
+  Chart.defaults.font.family = '"Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
   Chart.defaults.font.size = 14;
   const colors = chartThemeColors(theme);
 
@@ -2547,7 +2745,7 @@ function renderEdaCharts(snapshot) {
   edaState.lastTheme = theme;
 
   if (typeof Chart === "undefined") return;
-  Chart.defaults.font.family = '"Public Sans", system-ui, -apple-system, sans-serif';
+  Chart.defaults.font.family = '"Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
   Chart.defaults.font.size = 14;
   const colors = chartThemeColors(theme);
   const s = snapshot.summary;
@@ -2564,7 +2762,7 @@ function renderEdaCharts(snapshot) {
       const { ctx, chartArea, scales } = chart;
       if (!chartArea || !scales.x || !scales.y) return;
       ctx.save();
-      ctx.font = '600 14px "Public Sans", system-ui, -apple-system, sans-serif';
+      ctx.font = '600 14px "Poppins", system-ui, -apple-system, sans-serif';
       ctx.fillStyle = chart.data.datasets[0].backgroundColor[0];
       ctx.textAlign = "left";
       ctx.fillText("235 extreme projects (< −10% or > +5%)", chartArea.left + 8, chartArea.top + 18);
@@ -2907,6 +3105,11 @@ function renderFigures() {
     img.src = `assets/figures/${fig.file}`;
     img.alt = fig.caption;
     img.loading = "lazy";
+    const dims = FIGURE_DIMS[fig.file];
+    if (dims) {
+      img.width = dims[0];
+      img.height = dims[1];
+    }
     btn.appendChild(img);
 
     btn.addEventListener("click", () => {
@@ -2952,9 +3155,157 @@ function renderFigures() {
   figuresState.rendered = true;
 }
 
+const PH_LAND_RINGS = [[[121.102,18.615],[121.846,18.295],[122.038,18.328],[122.147,18.487],[122.266,18.459],[122.315,18.32],[122.179,18.064],[122.152,17.664],[122.237,17.435],[122.388,17.307],[122.408,17.178],[122.519,17.125],[122.135,16.185],[121.789,16.077],[121.595,15.933],[121.607,15.67],[121.392,15.324],[121.695,14.737],[121.627,14.682],[121.628,14.581],[121.767,14.168],[121.912,14.02],[122.212,13.93],[122.287,13.996],[122.2,14.148],[122.491,14.322],[122.627,14.318],[122.934,14.188],[123.071,13.96],[123.102,13.75],[123.231,13.747],[123.297,13.836],[123.259,13.975],[123.32,14.062],[123.432,13.966],[123.816,13.837],[123.858,13.8],[123.806,13.722],[123.55,13.646],[123.819,13.269],[123.785,13.111],[124.143,13.036],[124.06,12.567],[123.878,12.69],[123.949,12.916],[123.627,12.912],[123.311,13.044],[123.296,13.216],[123.163,13.442],[122.863,13.617],[122.595,13.908],[122.468,13.887],[122.508,13.657],[122.668,13.395],[122.675,13.253],[122.6,13.194],[122.377,13.521],[122.073,13.788],[121.778,13.938],[121.501,13.842],[121.344,13.649],[121.096,13.679],[120.841,13.885],[120.729,13.901],[120.637,13.804],[120.617,14.188],[120.922,14.493],[120.941,14.645],[120.584,14.881],[120.589,14.483],[120.439,14.453],[120.251,14.793],[120.082,14.851],[119.892,15.838],[119.769,16.008],[119.773,16.255],[119.831,16.327],[120.16,16.048],[120.369,16.11],[120.304,16.645],[120.409,16.956],[120.427,17.377],[120.358,17.638],[120.6,18.508],[120.814,18.603],[121.102,18.615]],[[117.311,8.44],[117.219,8.367],[117.35,8.714],[117.885,9.241],[118.115,9.347],[119.024,10.354],[119.224,10.477],[119.313,10.687],[119.261,10.845],[119.306,10.974],[119.501,11.346],[119.553,11.314],[119.527,10.953],[119.687,10.5],[119.369,10.327],[119.192,10.061],[118.782,9.916],[118.774,9.767],[118.435,9.256],[118.134,9.101],[117.99,8.877],[117.311,8.44]],[[122.496,11.615],[122.613,11.564],[122.838,11.596],[122.931,11.529],[122.895,11.441],[123.158,11.536],[123.12,11.287],[123.017,11.117],[122.803,10.99],[122.77,10.824],[122.522,10.692],[122.198,10.623],[121.954,10.444],[121.964,10.872],[122.051,11.097],[122.104,11.643],[122.067,11.724],[121.891,11.791],[121.916,11.854],[122.029,11.895],[122.496,11.615]],[[123.131,9.064],[122.995,9.059],[122.867,9.32],[122.562,9.483],[122.411,9.694],[122.4,9.823],[122.471,9.962],[122.713,9.99],[122.856,10.087],[122.817,10.504],[122.958,10.698],[122.983,10.887],[123.257,10.994],[123.511,10.923],[123.568,10.781],[123.162,9.864],[123.15,9.606],[123.321,9.273],[123.131,9.064]],[[124.575,11.343],[124.644,11.308],[124.821,11.401],[124.93,11.373],[125.027,11.212],[125.013,10.786],[125.164,10.637],[125.268,10.308],[125.148,10.272],[125.143,10.189],[124.987,10.368],[125.027,10.033],[124.781,10.168],[124.738,10.44],[124.787,10.781],[124.663,10.962],[124.446,10.924],[124.331,11.535],[124.575,11.343]],[[125.24,12.528],[125.32,12.322],[125.536,12.191],[125.457,11.953],[125.492,11.594],[125.609,11.323],[125.574,11.238],[125.704,11.165],[125.736,11.05],[125.628,11.132],[125.233,11.145],[125.034,11.341],[124.917,11.558],[124.995,11.765],[124.884,11.775],[124.677,12.021],[124.446,12.153],[124.295,12.569],[124.566,12.526],[125.15,12.573],[125.24,12.528]],[[120.704,13.479],[120.981,13.486],[121.122,13.381],[121.203,13.432],[121.523,13.131],[121.475,12.932],[121.541,12.638],[121.394,12.301],[121.237,12.219],[121.117,12.253],[120.922,12.512],[120.651,13.169],[120.508,13.26],[120.455,13.394],[120.338,13.412],[120.401,13.517],[120.704,13.479]],[[126.006,9.321],[126.193,9.277],[126.192,9.125],[126.305,8.952],[126.32,8.845],[126.14,8.596],[126.365,8.484],[126.459,8.203],[126.435,7.833],[126.57,7.677],[126.582,7.248],[126.439,7.012],[126.192,6.853],[126.24,6.734],[126.189,6.31],[126.043,6.843],[125.824,7.333],[125.689,7.263],[125.381,6.69],[125.588,6.466],[125.671,6.225],[125.668,5.979],[125.456,5.664],[125.346,5.599],[125.241,5.757],[125.232,6.07],[125.035,5.871],[124.927,5.875],[124.213,6.233],[124.078,6.404],[123.985,6.994],[124.191,7.267],[124.207,7.396],[123.968,7.665],[123.666,7.818],[123.493,7.808],[123.391,7.408],[123.178,7.529],[123.097,7.7],[122.99,7.546],[122.843,7.529],[122.792,7.722],[122.616,7.763],[122.474,7.639],[122.142,6.95],[122.098,6.914],[121.964,6.968],[121.904,7.075],[121.925,7.2],[122.047,7.364],[122.132,7.81],[122.243,7.945],[122.387,8.046],[122.911,8.156],[122.996,8.221],[123.051,8.434],[123.341,8.57],[123.435,8.703],[123.68,8.621],[123.849,8.433],[123.877,8.189],[123.753,8.058],[123.799,8.049],[124.198,8.23],[124.405,8.6],[124.622,8.523],[124.731,8.563],[124.787,8.874],[124.869,8.972],[125.141,8.869],[125.21,9.027],[125.499,9.015],[125.533,9.141],[125.414,9.669],[125.471,9.757],[125.877,9.513],[126.006,9.321]],[[123.37,9.45],[123.332,9.423],[123.316,9.489],[123.386,9.967],[123.711,10.474],[124.039,11.274],[124.005,10.4],[123.7,10.128],[123.494,9.589],[123.37,9.45]],[[121.159,6.076],[121.214,6.004],[121.392,6.002],[121.411,5.94],[121.294,5.87],[121.218,5.943],[120.931,5.896],[120.876,5.953],[121.038,6.096],[121.159,6.076]],[[117.08,7.883],[117.028,7.808],[116.97,7.895],[116.994,8.051],[117.077,8.069],[117.08,7.883]],[[119.916,10.486],[119.793,10.455],[119.764,10.552],[119.852,10.64],[120.008,10.57],[119.916,10.486]],[[120.1,12.168],[120.228,12.22],[120.341,12.077],[120.315,12.012],[120.011,12.008],[119.866,12.199],[119.886,12.3],[120.1,12.168]],[[120.039,11.703],[119.945,11.691],[119.861,11.954],[120.036,11.917],[120.039,11.703]],[[122.65,10.473],[122.538,10.425],[122.537,10.608],[122.701,10.741],[122.737,10.655],[122.65,10.473]],[[124.594,9.787],[124.36,9.63],[124.122,9.599],[123.936,9.624],[123.817,9.817],[124.173,10.135],[124.336,10.16],[124.577,10.027],[124.594,9.787]],[[120.25,5.257],[120.192,5.168],[120.118,5.215],[119.958,5.08],[119.821,5.07],[119.827,5.133],[120.165,5.332],[120.25,5.257]],[[122.093,6.428],[121.959,6.416],[121.809,6.614],[121.832,6.664],[122.058,6.741],[122.324,6.602],[122.093,6.428]],[[126.059,9.766],[125.991,9.839],[126.074,10.059],[126.173,9.8],[126.059,9.766]],[[125.69,9.914],[125.495,10.119],[125.525,10.31],[125.667,10.44],[125.69,9.914]],[[121.915,13.54],[122.115,13.463],[122.122,13.365],[122.005,13.205],[121.829,13.329],[121.866,13.566],[121.915,13.54]],[[122.094,12.355],[122.014,12.106],[121.923,12.331],[122.002,12.599],[122.145,12.653],[122.094,12.355]],[[122.654,12.309],[122.603,12.286],[122.423,12.455],[122.604,12.492],[122.674,12.424],[122.654,12.309]],[[123.282,12.853],[123.367,12.701],[122.949,13.059],[122.958,13.107],[123.044,13.113],[123.282,12.853]],[[123.775,12.454],[123.779,12.366],[123.587,12.633],[123.621,12.675],[123.775,12.454]],[[123.717,12.287],[123.908,12.169],[124.04,11.967],[124.046,11.752],[123.725,11.952],[123.736,12.003],[123.474,12.217],[123.158,11.926],[123.267,12.395],[123.236,12.583],[123.559,12.445],[123.717,12.287]],[[124.354,13.632],[124.327,13.567],[124.175,13.532],[124.039,13.663],[124.124,13.79],[124.123,13.98],[124.225,14.078],[124.417,13.871],[124.354,13.632]],[[122.033,15.005],[121.97,14.893],[122.022,14.759],[121.933,14.656],[121.84,15.038],[122.033,15.005]],[[124.608,11.492],[124.483,11.486],[124.36,11.666],[124.511,11.687],[124.608,11.492]],[[123.698,9.237],[123.706,9.134],[123.614,9.103],[123.493,9.192],[123.655,9.279],[123.698,9.237]]];
+
+function renderHeroMap(snapshot) {
+  const canvas = document.getElementById("hero-ph-canvas");
+  if (!canvas) return;
+  const box = canvas.parentElement;
+  if (!box) return;
+
+  const w = Math.max(240, Math.round(box.clientWidth));
+  const h = Math.max(280, Math.round(box.clientHeight));
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+  }
+
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const theme = activeTheme();
+  const colors = chartThemeColors(theme);
+  const landTop = theme === "dark" ? "#2A4558" : "#E4EEF5";
+  const landShade = theme === "dark" ? "#173041" : "#B7C9D8";
+  const landSide = theme === "dark" ? "#0C1A24" : "#6E879C";
+  const landEdge = theme === "dark" ? "#8FB4C9" : "#F7FBFD";
+
+  let lonMin = 116.8;
+  let lonMax = 126.8;
+  let latMin = 4.6;
+  let latMax = 21.2;
+  for (const ring of PH_LAND_RINGS) {
+    for (const pt of ring) {
+      if (pt[0] < lonMin) lonMin = pt[0];
+      if (pt[0] > lonMax) lonMax = pt[0];
+      if (pt[1] < latMin) latMin = pt[1];
+      if (pt[1] > latMax) latMax = pt[1];
+    }
+  }
+  lonMin -= 0.35;
+  lonMax += 0.45;
+  latMin -= 0.35;
+  latMax += 0.28;
+
+  const mercY = (lat) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
+  const radX = (lon) => (lon * Math.PI) / 180;
+  const x0 = radX(lonMin);
+  const x1 = radX(lonMax);
+  const y0 = mercY(latMin);
+  const y1 = mercY(latMax);
+
+  const pad = 18;
+  const availW = Math.max(40, w - pad * 2);
+  const availH = Math.max(40, h - pad * 2);
+  const scale = Math.min(availW / (x1 - x0), availH / (y1 - y0));
+  const drawW = (x1 - x0) * scale;
+  const drawH = (y1 - y0) * scale;
+  const offX = pad + (availW - drawW) / 2;
+  const offY = pad + (availH - drawH) / 2;
+  const projectX = (lon) => offX + (radX(lon) - x0) * scale;
+  const projectY = (lat) => offY + (y1 - mercY(lat)) * scale;
+
+  const trace = (ox, oy) => {
+    ctx.beginPath();
+    for (const ring of PH_LAND_RINGS) {
+      for (let i = 0; i < ring.length; i++) {
+        const x = projectX(ring[i][0]) + ox;
+        const y = projectY(ring[i][1]) + oy;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+    }
+  };
+
+  const depth = Math.max(7, Math.min(14, w * 0.018));
+  ctx.save();
+  ctx.shadowColor = theme === "dark" ? "rgba(0,0,0,0.55)" : "rgba(19,34,44,0.22)";
+  ctx.shadowBlur = 16;
+  ctx.shadowOffsetX = depth * 0.35;
+  ctx.shadowOffsetY = depth * 0.85;
+  trace(0, 0);
+  ctx.fillStyle = landSide;
+  ctx.fill();
+  ctx.restore();
+
+  trace(depth * 0.55, depth);
+  ctx.fillStyle = landSide;
+  ctx.fill();
+
+  trace(0, 0);
+  ctx.save();
+  ctx.clip();
+  const topGrad = ctx.createLinearGradient(offX, offY, offX + drawW * 0.35, offY + drawH);
+  topGrad.addColorStop(0, landTop);
+  topGrad.addColorStop(1, landShade);
+  ctx.fillStyle = topGrad;
+  ctx.fillRect(0, 0, w, h);
+  ctx.restore();
+
+  trace(0, 0);
+  ctx.strokeStyle = landEdge;
+  ctx.lineWidth = 1.25;
+  ctx.stroke();
+
+  if (!snapshot || !snapshot.loaded || !snapshot.allProjects?.length) {
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = colors.muted;
+    ctx.font = '500 15px "Poppins", system-ui, -apple-system, sans-serif';
+    ctx.fillText("Loading coordinates…", w / 2, h - 22);
+    return;
+  }
+
+  const projects = snapshot.allProjects;
+  const flaggedPoints = [];
+  const defaultCutoff = 97.6;
+
+  ctx.fillStyle = colors.water;
+  for (let i = 0; i < projects.length; i++) {
+    const p = projects[i];
+    if (!isValidCoord(p.lat, p.lon)) continue;
+    if (p.scorePctInType >= defaultCutoff) {
+      flaggedPoints.push(p);
+      continue;
+    }
+    const px = projectX(p.lon);
+    const py = projectY(p.lat);
+    ctx.globalAlpha = 0.72;
+    ctx.beginPath();
+    ctx.arc(px, py, 1.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = colors.flag;
+  for (let i = 0; i < flaggedPoints.length; i++) {
+    const p = flaggedPoints[i];
+    const px = projectX(p.lon);
+    const py = projectY(p.lat);
+    ctx.beginPath();
+    ctx.arc(px, py, 2.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
 function render(snapshot) {
   renderSummary(snapshot);
   renderGauge(snapshot.sensitivity, snapshot.flaggedProjects.length);
+  renderHeroMap(snapshot);
   if (snapshot.loaded) {
     syncFiltersUI(snapshot);
   }
@@ -2967,11 +3318,300 @@ function render(snapshot) {
   renderEda(snapshot);
 }
 
+const navState = {
+  currentView: "home",
+  mapInitialized: false,
+  navLockUntil: 0,
+};
+
+const RESEARCH_SUBSECTIONS = [
+  "about",
+  "method",
+  "findings",
+  "eda",
+  "sanity",
+  "contractors",
+  "figures",
+  "references",
+];
+const RESEARCH_TOC_IDS = [
+  "about",
+  "method",
+  "findings",
+  "sanity",
+  "contractors",
+  "figures",
+  "references",
+];
+
+function resizeVisibleCharts() {
+  const charts = Object.values(edaState.charts).concat([
+    sanityState.regionChart,
+    sanityState.typeChart,
+  ]);
+  for (const ch of charts) {
+    if (ch && typeof ch.resize === "function") ch.resize();
+  }
+}
+
+function setupFloatingNav() {
+  const nav = document.getElementById("floating-nav");
+  const menuBtn = document.getElementById("nav-menu-btn");
+  const currentLabel = document.getElementById("nav-current-label");
+  const pills = Array.from(document.querySelectorAll(".nav-pill[data-nav-view]"));
+  const tocLinks = Array.from(document.querySelectorAll(".toc-link[data-research-link]"));
+  const viewSections = {
+    home: document.getElementById("home"),
+    explore: document.getElementById("explore"),
+    research: document.getElementById("research"),
+  };
+  const researchSections = RESEARCH_TOC_IDS.map((id) => document.getElementById(id)).filter(Boolean);
+
+  if (!nav || !pills.length) return;
+
+  const labelByView = {
+    home: "Home",
+    explore: "Explore",
+    research: "Research",
+  };
+
+  const titleByView = {
+    home: "FlowWatch — DPWH Flood Control Monitoring Platform",
+    explore: "FlowWatch — Explore Flood Control Projects Map",
+    research: "FlowWatch — Methodology, Findings, and Validation",
+  };
+
+  const resolveRoute = (rawHash) => {
+    const clean = (rawHash || "").replace(/^#/, "").trim();
+    if (!clean || clean === "home") return { view: "home", sub: null };
+    if (clean === "explore" || clean === "dashboard") return { view: "explore", sub: null };
+    if (clean === "research") return { view: "research", sub: null };
+    if (RESEARCH_SUBSECTIONS.includes(clean)) return { view: "research", sub: clean };
+    return { view: "home", sub: null };
+  };
+
+  const setActiveNavView = (view) => {
+    for (const pill of pills) {
+      const active = pill.dataset.navView === view;
+      pill.classList.toggle("is-active", active);
+      if (active) pill.setAttribute("aria-current", "page");
+      else pill.removeAttribute("aria-current");
+    }
+    if (currentLabel && labelByView[view]) {
+      currentLabel.textContent = labelByView[view];
+    }
+    if (titleByView[view]) {
+      document.title = titleByView[view];
+    }
+  };
+
+  const setActiveToc = (subId) => {
+    const effective = subId === "eda" ? "findings" : subId;
+    for (const link of tocLinks) {
+      const active = link.dataset.researchLink === effective;
+      link.classList.toggle("is-active", active);
+      if (active) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+  };
+
+  const ensureExploreMap = () => {
+    if (!navState.mapInitialized) {
+      navState.mapInitialized = true;
+      requestAnimationFrame(() => {
+        if (navState.currentView !== "explore") {
+          navState.mapInitialized = false;
+          return;
+        }
+        initMap();
+        const snap = getSnapshot();
+        if (snap.loaded) renderMap(snap);
+      });
+      return;
+    }
+    requestAnimationFrame(() => {
+      if (mapState.map && typeof mapState.map.resize === "function") {
+        mapState.map.resize();
+      }
+    });
+  };
+
+  const activateView = (view, subTargetId = null, historyMode = "push") => {
+    nav.classList.remove("is-menu-open");
+    menuBtn?.setAttribute("aria-expanded", "false");
+
+    const caveatDlg = document.getElementById("caveat-dialog");
+    if (caveatDlg && caveatDlg.open && typeof caveatDlg.close === "function") {
+      caveatDlg.close();
+    }
+
+    const viewChanged = navState.currentView !== view;
+    navState.currentView = view;
+
+    for (const [k, el] of Object.entries(viewSections)) {
+      if (el) el.hidden = k !== view;
+    }
+
+    setActiveNavView(view);
+
+    const targetHash = subTargetId ? `#${subTargetId}` : `#${view}`;
+    if (historyMode === "push" && window.location.hash !== targetHash) {
+      history.pushState({ view, sub: subTargetId }, "", targetHash);
+    } else if (historyMode === "replace" && window.location.hash !== targetHash) {
+      history.replaceState({ view, sub: subTargetId }, "", targetHash);
+    }
+
+    if (view === "explore") {
+      window.scrollTo({ top: 0, behavior: "auto" });
+      ensureExploreMap();
+      return;
+    }
+
+    if (view === "home") {
+      if (viewChanged || !subTargetId) {
+        window.scrollTo({ top: 0, behavior: "auto" });
+      }
+      requestAnimationFrame(() => renderHeroMap(getSnapshot()));
+      return;
+    }
+
+    // View === "research"
+    requestAnimationFrame(() => {
+      const snap = getSnapshot();
+      if (snap.loaded) {
+        sanityState.lastKey = "";
+        edaState.lastTheme = "";
+        renderSanity(snap);
+        renderEdaCharts(snap);
+        resizeVisibleCharts();
+      }
+    });
+
+    if (subTargetId) {
+      const target = document.getElementById(subTargetId);
+      if (target) {
+        const insideDetails = target.closest("details");
+        if (insideDetails && !insideDetails.open) insideDetails.open = true;
+        if (subTargetId === "figures") {
+          const figDet = document.getElementById("figures-details");
+          if (figDet) figDet.open = true;
+        }
+        if (subTargetId === "contractors") {
+          const conDet = document.getElementById("contractors-details");
+          if (conDet) conDet.open = true;
+        }
+
+        navState.navLockUntil = performance.now() + (prefersReducedMotion() ? 0 : 750);
+        setActiveToc(subTargetId);
+        requestAnimationFrame(() => {
+          target.scrollIntoView({
+            behavior: prefersReducedMotion() || viewChanged ? "auto" : "smooth",
+            block: "start",
+          });
+          resizeVisibleCharts();
+        });
+      }
+    } else {
+      setActiveToc("about");
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+  };
+
+  for (const el of document.querySelectorAll("[data-nav-view]")) {
+    el.addEventListener("click", (e) => {
+      e.preventDefault();
+      const view = el.dataset.navView || "home";
+      activateView(view, null, "push");
+    });
+  }
+
+  for (const link of tocLinks) {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      activateView("research", link.dataset.researchLink, "push");
+    });
+  }
+
+  const caveatLink = document.getElementById("caveat-method-link");
+  if (caveatLink) {
+    caveatLink.addEventListener("click", (e) => {
+      e.preventDefault();
+      activateView("research", "method", "push");
+    });
+  }
+
+  if (menuBtn) {
+    menuBtn.addEventListener("click", () => {
+      const open = !nav.classList.contains("is-menu-open");
+      nav.classList.toggle("is-menu-open", open);
+      menuBtn.setAttribute("aria-expanded", String(open));
+    });
+  }
+
+  document.addEventListener("click", (e) => {
+    if (nav.classList.contains("is-menu-open") && !nav.contains(e.target)) {
+      nav.classList.remove("is-menu-open");
+      menuBtn?.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  if (typeof IntersectionObserver !== "undefined" && researchSections.length) {
+    const visibleIds = new Set();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (navState.currentView !== "research") return;
+        for (const entry of entries) {
+          if (entry.isIntersecting) visibleIds.add(entry.target.id);
+          else visibleIds.delete(entry.target.id);
+        }
+        if (performance.now() < navState.navLockUntil) return;
+        let bestId = null;
+        for (const sec of researchSections) {
+          if (visibleIds.has(sec.id)) bestId = sec.id;
+        }
+        if (bestId) {
+          setActiveToc(bestId);
+          if (window.location.hash !== `#${bestId}`) {
+            history.replaceState({ view: "research", sub: bestId }, "", `#${bestId}`);
+          }
+        }
+      },
+      { rootMargin: "-84px 0px -48% 0px", threshold: 0 }
+    );
+    for (const sec of researchSections) observer.observe(sec);
+  }
+
+  for (const det of document.querySelectorAll(".report-details")) {
+    det.addEventListener("toggle", () => {
+      if (!det.open) return;
+      requestAnimationFrame(() => resizeVisibleCharts());
+    });
+  }
+
+  const applyFromLocation = () => {
+    const route = resolveRoute(window.location.hash);
+    activateView(route.view, route.sub, "none");
+  };
+
+  window.addEventListener("popstate", applyFromLocation);
+  window.addEventListener("hashchange", applyFromLocation);
+
+  const initialRoute = resolveRoute(window.location.hash);
+  activateView(initialRoute.view, initialRoute.sub, "replace");
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   setupThemeToggle();
-  initMap();
+  setupFloatingNav();
   bindControls();
   renderFigures();
+  const heroCanvasBox = document.querySelector(".hero-canvas-box");
+  if (heroCanvasBox && typeof ResizeObserver !== "undefined") {
+    const ro = new ResizeObserver(() => {
+      if (navState.currentView === "home") renderHeroMap(getSnapshot());
+    });
+    ro.observe(heroCanvasBox);
+  }
   subscribe(render);
   initStore();
 });

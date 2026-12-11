@@ -9,6 +9,7 @@ function defaultFilters() {
     island: "",
     region: "",
     province: "",
+    municipality: "",
     type: "",
     fundingYear: "",
     abcStandardOnly: false,
@@ -33,6 +34,8 @@ const state = {
     regions: [],
     provincesByRegion: new Map(),
     allProvinces: [],
+    municipalitiesByProvince: new Map(),
+    allMunicipalities: [],
     types: [],
     years: [],
   },
@@ -49,6 +52,8 @@ function decodeProjects(payload) {
   const regions = new Set();
   const allProvinces = new Set();
   const provincesByRegion = new Map();
+  const allMunicipalities = new Set();
+  const municipalitiesByProvince = new Map();
   const types = new Set();
   const years = new Set();
 
@@ -95,6 +100,11 @@ function decodeProjects(payload) {
       provincesByRegion.set(region, new Set());
     }
     provincesByRegion.get(region).add(province);
+    allMunicipalities.add(row.municipality);
+    if (!municipalitiesByProvince.has(province)) {
+      municipalitiesByProvince.set(province, new Set());
+    }
+    municipalitiesByProvince.get(province).add(row.municipality);
     types.add(type);
     years.add(fundingYear);
   }
@@ -104,6 +114,10 @@ function decodeProjects(payload) {
   for (const [reg, set] of provincesByRegion.entries()) {
     provMap.set(reg, Array.from(set).sort(sortAlpha));
   }
+  const muniMap = new Map();
+  for (const [prov, set] of municipalitiesByProvince.entries()) {
+    muniMap.set(prov, Array.from(set).sort(sortAlpha));
+  }
 
   state.projects = rows;
   state.byId = byId;
@@ -112,6 +126,8 @@ function decodeProjects(payload) {
     regions: Array.from(regions).sort(sortAlpha),
     provincesByRegion: provMap,
     allProvinces: Array.from(allProvinces).sort(sortAlpha),
+    municipalitiesByProvince: muniMap,
+    allMunicipalities: Array.from(allMunicipalities).sort(sortAlpha),
     types: Array.from(types).sort(sortAlpha),
     years: Array.from(years).sort((a, b) => a - b),
   };
@@ -131,6 +147,7 @@ export function matchesFilters(project, filters = state.filters) {
   if (filters.island && project.island !== filters.island) return false;
   if (filters.region && project.region !== filters.region) return false;
   if (filters.province && project.province !== filters.province) return false;
+  if (filters.municipality && project.municipality !== filters.municipality) return false;
   if (filters.type && project.type !== filters.type) return false;
   if (filters.fundingYear !== "" && project.fundingYear !== Number(filters.fundingYear)) {
     return false;
@@ -198,14 +215,25 @@ export function setFilter(key, value) {
   if (!(key in state.filters)) return;
   const next = { ...state.filters, [key]: value };
 
-  // Keep province dependent on region.
+  // Keep province dependent on region, and municipality dependent on province.
   if (key === "region") {
     if (!value) {
       next.province = "";
+      next.municipality = "";
     } else {
       const validProvinces = state.options.provincesByRegion.get(value) || [];
       if (!validProvinces.includes(next.province)) {
         next.province = "";
+        next.municipality = "";
+      }
+    }
+  } else if (key === "province") {
+    if (!value) {
+      next.municipality = "";
+    } else {
+      const validMunis = state.options.municipalitiesByProvince.get(value) || [];
+      if (!validMunis.includes(next.municipality)) {
+        next.municipality = "";
       }
     }
   }
