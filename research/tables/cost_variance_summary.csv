@@ -1,0 +1,8 @@
+category,project_count,rule,share_pct
+above_abc,769,CostVariancePct > 0,7.929469993813157
+exact_abc,1766,CostVariancePct = 0,18.209940193854404
+below_abc,7163,CostVariancePct < 0,73.86058981233245
+below_abc_more_than_3pct,990,CostVariancePct < -3,10.208290369148278
+below_abc_more_than_10pct,234,CostVariancePct < -10,2.4128686327077746
+above_abc_more_than_5pct,1,CostVariancePct > 5,0.01031140441328109
+extreme_domain_rule,235,CostVariancePct < -10 OR > 5,2.423180037121056
