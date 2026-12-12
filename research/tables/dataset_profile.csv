@@ -1,0 +1,12 @@
+metric,value,unit
+scored_projects,9698.0,count
+regions,16.0,count
+provinces,84.0,count
+municipalities,1197.0,count
+project_types,18.0,count
+funding_year_min,2018.0,year
+funding_year_max,2025.0,year
+total_contract_value_php,541594937241.38995,PHP
+mean_contract_cost_php,55846044.26081563,PHP
+median_contract_cost_php,48994905.239999995,PHP
+excluded_projects_from_raw,,count

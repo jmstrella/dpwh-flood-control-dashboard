@@ -1,0 +1,9 @@
+threshold_t_pct,score_percentile_cutoff,flagged_projects,flagged_share_pct,interpretation
+1.0,99.0,105,1.0826974633945143,Top-tail score percentile screening threshold; not anomaly probability or model contamination.
+2.4,97.6,243,2.5056712724273047,Top-tail score percentile screening threshold; not anomaly probability or model contamination.
+3.0,97.0,301,3.103732728397608,Top-tail score percentile screening threshold; not anomaly probability or model contamination.
+2.4,97.6,235,2.423180037121056,Overlap diagnostic: extremeTotal
+2.4,97.6,243,2.5056712724273047,Overlap diagnostic: flaggedTotal
+2.4,97.6,113,1.1651886987007631,Overlap diagnostic: flaggedAndExtreme
+2.4,97.6,130,1.3404825737265416,Overlap diagnostic: flaggedOnly
+2.4,97.6,122,1.2579913384202928,Overlap diagnostic: extremeOnly
